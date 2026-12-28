@@ -120,6 +120,13 @@ export interface LoginOptionsResponse {
   oidcProviders: OidcProviderPublic[];
   magicLinkTurnstileSiteKey?: string;
   publicDemo?: boolean;
+  /** One owner, no account form: ask for the password alone, or for nothing when none is required. */
+  singleUser?: SingleUserLoginOptions;
+}
+
+export interface SingleUserLoginOptions {
+  username: string;
+  passwordRequired: boolean;
 }
 
 export interface OidcProviderConfig {

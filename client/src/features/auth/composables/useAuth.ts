@@ -196,6 +196,19 @@ export function useAuth() {
     }
   }
 
+  /** Signs in on a server set up without a password. False when this browser is not on the server's own computer. */
+  async function openSingleUserSession(): Promise<boolean> {
+    const res = await fetchWithAuthProxyRecovery('/api/v1/auth/single-user/session', { method: 'POST', credentials: 'include' })
+    if (!res.ok) return false
+
+    const data: AuthResponse = await res.json()
+    setAccessToken(data.accessToken)
+    user.value = data.user
+    await hydratePreferences()
+    startSessionRefresh()
+    return true
+  }
+
   async function setup(payload: { username: string; name: string; email: string; password: string; setupToken?: string }): Promise<void> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
     if (payload.setupToken) {
@@ -276,5 +289,5 @@ export function useAuth() {
     router.replace('/')
   }
 
-  return { user, isLoading, init, login, loginWithMagicLink, logout, me, register, setup }
+  return { user, isLoading, init, login, loginWithMagicLink, logout, me, openSingleUserSession, register, setup }
 }

@@ -7,7 +7,12 @@ import LoginPage from '../LoginPage.vue'
 import { LoginError } from '../composables/useAuth'
 
 const { statusState, routeState, loginMock } = vi.hoisted(() => ({
-  statusState: { allowRegistration: false, passwordLoginEnabled: true, optionsFail: false },
+  statusState: {
+    allowRegistration: false,
+    passwordLoginEnabled: true,
+    optionsFail: false,
+    singleUser: undefined as { username: string; passwordRequired: boolean } | undefined,
+  },
   routeState: { query: {} as Record<string, unknown> },
   loginMock: vi.fn<(username: string, password: string) => Promise<void>>(),
 }))
@@ -36,6 +41,7 @@ vi.mock('../composables/useLoginOptions', () => ({
       passwordLoginEnabled: statusState.passwordLoginEnabled,
       allowRegistration: statusState.passwordLoginEnabled && statusState.allowRegistration,
       oidcProviders: [],
+      singleUser: statusState.singleUser,
     }
     return {
       loginOptions: ref(options),
@@ -83,6 +89,7 @@ beforeEach(() => {
   statusState.allowRegistration = false
   statusState.passwordLoginEnabled = true
   statusState.optionsFail = false
+  statusState.singleUser = undefined
   routeState.query = {}
   loginMock.mockResolvedValue(undefined)
 })
@@ -121,6 +128,30 @@ describe('LoginPage sign-up affordance', () => {
 
     expect(wrapper.find('form').exists()).toBe(false)
     expect(wrapper.findAll('a').some((a) => ['/register', '/forgot-password'].includes(a.attributes('href') ?? ''))).toBe(false)
+  })
+})
+
+describe('LoginPage with a single user', () => {
+  it('asks for the password alone and signs in as the owner', async () => {
+    statusState.singleUser = { username: 'sahife', passwordRequired: true }
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.find('#username').exists()).toBe(false)
+    expect(wrapper.findAll('a').some((a) => a.attributes('href') === '/forgot-password')).toBe(false)
+    await wrapper.find('#password').setValue('uzun-bir-parola')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(loginMock).toHaveBeenCalledWith('sahife', 'uzun-bir-parola')
+  })
+
+  it('offers no form when the server runs without a password and refused this browser', async () => {
+    statusState.singleUser = { username: 'sahife', passwordRequired: false }
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.find('form').exists()).toBe(false)
+    expect(wrapper.text()).toContain('localhost')
   })
 })
 

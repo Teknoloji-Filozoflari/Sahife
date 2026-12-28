@@ -70,7 +70,8 @@ load_file_env() {
     MIGRATION_ENCRYPTION_KEY \
     READ_ALOUD_WORKER_TOKEN \
     POSTGRES_PASSWORD \
-    SETUP_BOOTSTRAP_TOKEN
+    SETUP_BOOTSTRAP_TOKEN \
+    SINGLE_USER_PASSWORD
   do
     if ! file_env "$pending_env_name"; then
       unset pending_env_name

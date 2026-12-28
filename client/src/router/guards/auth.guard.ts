@@ -77,6 +77,11 @@ export function registerAuthGuard(router: Router): void {
     } catch {
       // If setup-status cannot be loaded, fall back to normal auth checks.
     }
+    if (loginOptions.value?.singleUser?.passwordRequired === false) {
+      const { user, openSingleUserSession } = useAuth()
+      const opened = Boolean(user.value) || (await openSingleUserSession().catch(() => false))
+      if (opened && to.path === '/login') return typeof to.query.redirect === 'string' ? to.query.redirect : { path: '/' }
+    }
     if (requiresSetup && to.path !== '/setup') {
       return { path: '/setup' }
     }
@@ -92,7 +97,7 @@ export function registerAuthGuard(router: Router): void {
       if (!loginOptions.value?.allowRegistration) return { path: '/login' }
     }
 
-    if (PASSWORD_ONLY_PUBLIC_PATHS.has(to.path) && loginOptions.value?.passwordLoginEnabled !== true) {
+    if (PASSWORD_ONLY_PUBLIC_PATHS.has(to.path) && (loginOptions.value?.passwordLoginEnabled !== true || loginOptions.value.singleUser)) {
       return { path: '/login' }
     }
 

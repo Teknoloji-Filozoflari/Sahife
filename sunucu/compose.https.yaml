@@ -1,0 +1,17 @@
+# Alan adıyla internetten erişim: Caddy sertifikayı kendisi alır ve yeniler.
+services:
+  caddy:
+    container_name: sahife-caddy
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SAHIFE_DOMAIN: "${SAHIFE_DOMAIN:?SAHIFE_DOMAIN ayarla}"
+    volumes:
+      - ./sunucu/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+volumes:
+  caddy-data:

@@ -20,6 +20,7 @@ import SidebarLanguageMenu from '@/components/sidebar/SidebarLanguageMenu.vue'
 import { useLegalNotices } from '@/components/legal/useLegalNotices'
 import { useChangePasswordDialog } from '@/composables/useChangePasswordDialog'
 import { useAuth } from '@/features/auth/composables/useAuth'
+import { useLoginOptions } from '@/features/auth/composables/useLoginOptions'
 import { usePermissions } from '@/features/auth/composables/usePermissions'
 import NotificationSheet from '@/features/notifications/components/NotificationSheet.vue'
 import { useWhatsNew } from '@/features/whats-new/composables/useWhatsNew'
@@ -35,6 +36,7 @@ const DOCUMENTATION_URL = 'https://bookorbit.app/what-is-bookorbit'
 const { t } = useI18n()
 const router = useRouter()
 const { user, logout } = useAuth()
+const { loginOptions } = useLoginOptions()
 const { hasPermission, isDemoRestrictedAccount } = usePermissions()
 const { open: openChangePassword } = useChangePasswordDialog()
 const { openLegalNotices } = useLegalNotices()
@@ -66,8 +68,14 @@ const menuReference = computed(() => dockRef.value ?? undefined)
 const tooltipSide = computed(() => (props.isRail ? 'right' : 'top'))
 
 const canChangePassword = computed(
-  () => !isDemoRestrictedAccount.value && user.value?.provisioningMethod !== 'oidc' && user.value?.provisioningMethod !== 'shared',
+  () =>
+    !loginOptions.value?.singleUser &&
+    !isDemoRestrictedAccount.value &&
+    user.value?.provisioningMethod !== 'oidc' &&
+    user.value?.provisioningMethod !== 'shared',
 )
+/** Without a password there is nothing to sign out of: the next page would open the app again. */
+const canSignOut = computed(() => loginOptions.value?.singleUser?.passwordRequired !== false)
 const canAccessNotifications = computed(() => hasPermission(Permission.NotificationAccess) && !isDemoRestrictedAccount.value)
 
 function goTo(name: string) {
@@ -133,8 +141,8 @@ function handleNotificationNavigate() {
             <KeyRound :size="13" class="mr-2 text-muted-foreground" />
             {{ t('components.appHeader.changePassword') }}
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem class="text-destructive focus:text-destructive" @click="handleLogout">
+          <DropdownMenuSeparator v-if="canSignOut" />
+          <DropdownMenuItem v-if="canSignOut" class="text-destructive focus:text-destructive" @click="handleLogout">
             <LogOut :size="13" class="mr-2" />
             {{ t('components.appHeader.signOut') }}
           </DropdownMenuItem>
