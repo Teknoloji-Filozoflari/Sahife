@@ -241,7 +241,7 @@ describe('ReadingLogLedger', () => {
         total: 4,
       })
 
-      expect(sourceLabels(wrapper).map((dot) => dot.label)).toEqual(['BookOrbit', 'KOReader', 'KOReader', 'KOReader'])
+      expect(sourceLabels(wrapper).map((dot) => dot.label)).toEqual(['Sahife', 'KOReader', 'KOReader', 'KOReader'])
     })
 
     it('writes the device beside the source once the ledger has room, and widens that column only then', () => {

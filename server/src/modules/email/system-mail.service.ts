@@ -1,6 +1,7 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { APP_NAME } from '../../common/brand';
 import { EmailEncryptionService } from './email-encryption.service';
 import { EmailProviderRepository } from './email-provider.repository';
 import { EmailTransportService } from './email-transport.service';
@@ -105,7 +106,7 @@ export class SystemMailService {
         <table width="100%" style="max-width:520px;background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);">
           <tr>
             <td style="background:#18181b;padding:24px 32px;">
-              <p style="margin:0;color:#ffffff;font-size:18px;font-weight:600;letter-spacing:-0.3px;">BookOrbit</p>
+              <p style="margin:0;color:#ffffff;font-size:18px;font-weight:600;letter-spacing:-0.3px;">${APP_NAME}</p>
             </td>
           </tr>
           <tr>

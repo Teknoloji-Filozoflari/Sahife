@@ -2,10 +2,14 @@
 import { ExternalLink, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
+import { useAppInfo } from '@/features/settings/composables/useAppInfo'
+import { sourceCodeUrl } from '@/lib/brand'
+import ModifiedVersionNotice from './ModifiedVersionNotice.vue'
 import { useLegalNotices } from './useLegalNotices'
 
 const { t } = useI18n()
 const { open, closeLegalNotices, handleOpenChange } = useLegalNotices()
+const { version } = useAppInfo()
 
 const PROJECT_URL = 'https://github.com/bookorbit/bookorbit'
 const LICENSE_URL = `${PROJECT_URL}/blob/main/LICENSE`
@@ -40,6 +44,7 @@ const ADDITIONAL_TERMS_URL = `${PROJECT_URL}/blob/main/ADDITIONAL_TERMS.md`
         </div>
 
         <div class="mt-6 space-y-4 text-sm">
+          <ModifiedVersionNotice />
           <a
             :href="PROJECT_URL"
             target="_blank"
@@ -60,7 +65,7 @@ const ADDITIONAL_TERMS_URL = `${PROJECT_URL}/blob/main/ADDITIONAL_TERMS.md`
 
           <div class="grid gap-2 sm:grid-cols-3">
             <a
-              :href="PROJECT_URL"
+              :href="sourceCodeUrl(version)"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center justify-center gap-1.5 rounded-md border border-border px-3 py-2 font-medium text-foreground outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"

@@ -41,9 +41,21 @@ describe('LegalNotices', () => {
     expect(links.map((link) => link.attributes('href'))).toEqual([
       'https://github.com/bookorbit/bookorbit',
       'https://github.com/bookorbit/bookorbit',
+      'https://github.com/Teknoloji-Filozoflari/sahife',
       'https://github.com/bookorbit/bookorbit/blob/main/LICENSE',
       'https://github.com/bookorbit/bookorbit/blob/main/ADDITIONAL_TERMS.md',
     ])
+  })
+
+  it('says that this is a modified version, when it was modified and where it comes from', async () => {
+    const wrapper = mount(LegalNotices)
+    useLegalNotices().openLegalNotices()
+    await nextTick()
+
+    const text = wrapper.get('.legal-dialog').text()
+    expect(text).toContain('This is a modified version of BookOrbit and is not an official BookOrbit release.')
+    expect(text).toMatch(/Last modified: \d{4}-\d{2}-\d{2}/)
+    expect(text).toMatch(/Original project:\s+https:\/\/github\.com\/bookorbit\/bookorbit/)
   })
 
   it('uses an inline linked attribution on public pages', async () => {

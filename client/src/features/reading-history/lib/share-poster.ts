@@ -1,4 +1,4 @@
-import { BRAND_GALAXY, BRAND_WORDMARK } from '@/lib/brand-mark'
+import { BRAND_COLORS, BRAND_MARK, BRAND_WORDMARK } from '@/lib/brand-mark'
 
 export type PosterShape = 'square' | 'story' | 'wide'
 export type PosterLook = 'dark' | 'light'
@@ -112,31 +112,20 @@ export function fitTiles(count: number, width: number, height: number, gap: numb
 
 /** The sidebar's wordmark, right-aligned and centred on `centerY`. */
 function drawBrand(ctx: CanvasRenderingContext2D, style: PosterStyle, ink: string, right: number, centerY: number) {
-  const height = 30
+  const height = 44
   const unit = height / BRAND_WORDMARK.height
+  const colors = BRAND_COLORS[style.look]
   ctx.save()
   ctx.translate(right - BRAND_WORDMARK.width * unit, centerY - height / 2)
   ctx.scale(unit, unit)
   ctx.fillStyle = ink
-  ctx.fill(new Path2D(BRAND_WORDMARK.book))
-  ctx.fillStyle = style.accent
-  ctx.fill(new Path2D(BRAND_WORDMARK.rbit))
+  ctx.fill(new Path2D(BRAND_WORDMARK.name))
 
-  const { x, y, size } = BRAND_WORDMARK.galaxy
-  ctx.translate(x, y)
-  ctx.scale(size / 24, size / 24)
-  ctx.strokeStyle = style.accent
-  ctx.lineWidth = BRAND_GALAXY.armStroke
-  ctx.lineJoin = 'round'
-  for (const arm of BRAND_GALAXY.arms) {
-    const path = new Path2D(arm)
-    ctx.fill(path)
-    ctx.stroke(path)
-  }
-  ctx.fillStyle = style.look === 'dark' ? ink : style.accent
-  ctx.beginPath()
-  ctx.arc(12, 12, BRAND_GALAXY.coreRadius, 0, Math.PI * 2)
-  ctx.fill()
+  ctx.scale(BRAND_WORDMARK.markSize / 24, BRAND_WORDMARK.markSize / 24)
+  ctx.fillStyle = colors.pages
+  for (const page of BRAND_MARK.pages) ctx.fill(new Path2D(page))
+  ctx.fillStyle = colors.turningPage
+  ctx.fill(new Path2D(BRAND_MARK.turningPage))
   ctx.restore()
 }
 

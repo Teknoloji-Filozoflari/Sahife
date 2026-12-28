@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import BrandMark from '@/components/BrandMark.vue'
 import { BRAND_WORDMARK } from '@/lib/brand-mark'
 
-const props = withDefaults(defineProps<{ height?: number }>(), { height: 16 })
+const props = withDefaults(defineProps<{ height?: number }>(), { height: 24 })
 
 const width = computed(() => Math.round((props.height * BRAND_WORDMARK.width) / BRAND_WORDMARK.height))
 </script>
@@ -16,8 +16,7 @@ const width = computed(() => Math.round((props.height * BRAND_WORDMARK.width) / 
     :viewBox="`0 0 ${BRAND_WORDMARK.width} ${BRAND_WORDMARK.height}`"
     aria-hidden="true"
   >
-    <path :d="BRAND_WORDMARK.book" class="fill-current" />
-    <BrandMark :x="BRAND_WORDMARK.galaxy.x" :y="BRAND_WORDMARK.galaxy.y" :size="BRAND_WORDMARK.galaxy.size" />
-    <path :d="BRAND_WORDMARK.rbit" class="fill-primary" />
+    <BrandMark :size="BRAND_WORDMARK.markSize" />
+    <path :d="BRAND_WORDMARK.name" class="fill-current" />
   </svg>
 </template>

@@ -29,7 +29,7 @@ describe('AuthShell', () => {
     const section = wrapper.get('section')
 
     expect(wrapper.get(`#${section.attributes('aria-labelledby')}`).text()).toBe('Sign in to your account')
-    expect(section.get('.sr-only').text()).toBe('BookOrbit')
+    expect(section.get('.sr-only').text()).toBe('Sahife')
     expect(section.find('form').exists()).toBe(true)
   })
 

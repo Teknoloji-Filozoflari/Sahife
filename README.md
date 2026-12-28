@@ -1,9 +1,12 @@
 <div align="center">
 
 <h1>
-  <img src="docs/images/bookorbit-icon.png" alt="" width="128" height="128"><br>
-  BookOrbit
+  <img src="docs/images/sahife-icon.png" alt="" width="128" height="128"><br>
+  Sahife
 </h1>
+
+**This is a modified version of BookOrbit and is not an official BookOrbit release.**<br>
+Last modified: 2026-12-28. Original project: <https://github.com/bookorbit/bookorbit>. The text below is BookOrbit's own README.
 
 A self-hosted library and reading platform for ebooks, PDFs, audiobooks, and comics.
 
