@@ -1,0 +1,195 @@
+name: Upstream Sync
+run-name: Upstream Sync - ${{ github.event_name == 'schedule' && 'daily' || 'manual' }}
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 2 * * *"
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  UPSTREAM_REPO: bookorbit/bookorbit
+  UPSTREAM_BRANCH: main
+  TARGET_BRANCH: main
+
+jobs:
+  sync:
+    name: Merge upstream into main
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Merge and push
+        id: merge
+        shell: bash
+        env:
+          # GitHub refuses workflow file changes pushed with the built-in token, so those need UPSTREAM_SYNC_TOKEN.
+          SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+          BUILTIN_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          finish() {
+            echo "result=$1" >> "$GITHUB_OUTPUT"
+            echo "Result: $1"
+            exit 0
+          }
+
+          files="$RUNNER_TEMP/sync-files.txt"
+          : > "$files"
+          base=$(git rev-parse HEAD)
+          git fetch --no-tags "$GITHUB_SERVER_URL/$UPSTREAM_REPO.git" "refs/heads/$UPSTREAM_BRANCH"
+          upstream=$(git rev-parse FETCH_HEAD)
+          echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
+
+          if git merge-base --is-ancestor "$upstream" "$base"; then
+            finish current
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-edit -m "chore: merge upstream ${upstream:0:9}" "$upstream"; then
+            git -c core.quotePath=false status --porcelain=v1 | grep -E '^(DD|AU|UD|UA|DU|AA|UU) ' > "$files" || true
+            git merge --abort || true
+            if [ ! -s "$files" ]; then
+              echo "::error::The merge failed for a reason other than a conflict. See the log above."
+              exit 1
+            fi
+            finish conflict
+          fi
+
+          git -c core.quotePath=false diff --name-only "$base" HEAD -- .github/workflows > "$files"
+          if [ -z "$SYNC_TOKEN" ] && [ -s "$files" ]; then
+            finish token-missing
+          fi
+
+          auth=$(printf 'x-access-token:%s' "${SYNC_TOKEN:-$BUILTIN_TOKEN}" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          remote="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          if git push "$remote" "HEAD:refs/heads/$TARGET_BRANCH"; then
+            finish merged
+          fi
+
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+          now=$(git ls-remote "$remote" "refs/heads/$TARGET_BRANCH" | cut -f1)
+          if [ -n "$now" ] && [ "$now" != "$base" ]; then
+            echo "::warning::main changed during this run. The next run will try again."
+            finish raced
+          fi
+          finish push-refused
+
+      - name: Report in an issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ steps.merge.outputs.result }}
+          UPSTREAM_SHA: ${{ steps.merge.outputs.upstream }}
+        run: |
+          set -euo pipefail
+          title="Ana projeden güncelleme alınamadı"
+          files="$RUNNER_TEMP/sync-files.txt"
+          body="$RUNNER_TEMP/sync-issue.md"
+          api="repos/$GITHUB_REPOSITORY/issues"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+          # shellcheck disable=SC2016
+          find_issue() {
+            gh api -X GET "$api" -f state=open -f creator='github-actions[bot]' -F per_page=100 |
+              jq -r --arg title "$title" '[.[] | select(.pull_request == null and .title == $title)][0].number // empty'
+          }
+
+          # shellcheck disable=SC2016
+          list_files() {
+            local heading="$1" codes="$2" matches
+            matches=$(grep -E "^($codes) " "$files" | cut -c4- || true)
+            [ -n "$matches" ] || return 0
+            printf '**%s**\n\n```text\n%s\n```\n\n' "$heading" "$(head -n 100 <<< "$matches")"
+            if [ "$(wc -l <<< "$matches")" -gt 100 ]; then
+              printf 'Liste uzun, ilk 100 dosya gösteriliyor.\n\n'
+            fi
+          }
+
+          # shellcheck disable=SC2016
+          case "$RESULT" in
+            current | merged)
+              echo "Sonuç: $RESULT ($UPSTREAM_SHA)" >> "$GITHUB_STEP_SUMMARY"
+              # Issues can be switched off in a fork. Without a problem to report, that is not a failure.
+              number=$(find_issue || true)
+              if [ -n "$number" ]; then
+                gh api -X PATCH "$api/$number" -f state=closed -f state_reason=completed --silent
+              fi
+              exit 0
+              ;;
+            raced)
+              exit 0
+              ;;
+            conflict)
+              {
+                printf 'Ana projedeki yeni değişiklikler Sahife ile çakıştı. `main` dalına dokunulmadı, sen çözene kadar yeni güncelleme gelmez.\n\n'
+                list_files "İki tarafta da değişen dosyalar" "UU|AA|AU|UA"
+                list_files "Sahife'de silinen, ana projede değişen dosyalar" "DU"
+                list_files "Ana projede silinen, Sahife'de değişen dosyalar" "UD"
+                list_files "İki tarafta da silinen veya taşınan dosyalar" "DD"
+                printf '### Nasıl çözülür\n\n'
+                printf '```bash\ngit switch main\ngit pull\ngit fetch %s/%s.git %s\ngit merge FETCH_HEAD\n```\n\n' \
+                  "$GITHUB_SERVER_URL" "$UPSTREAM_REPO" "$UPSTREAM_BRANCH"
+                printf '1. İki tarafta da değişen dosyalarda `<<<<<<<` işaretli yerleri düzelt, sonra `git add dosya`.\n'
+                printf '2. Bilerek sildiğin dosya silinmiş kalsın istiyorsan `git rm dosya`, geri gelsin istiyorsan `git add dosya`.\n'
+                printf '3. `git commit` ve `git push` ile bitir.\n\n'
+                printf 'PR üzerinden çözersen **Create a merge commit** ile birleştir. Squash seçilirse aynı çakışma tekrar gelir.\n'
+                printf 'GitHub sayfasındaki **Sync fork** altında **Discard commits** düğmesine basma, senin değişikliklerini siler.\n'
+              } > "$body"
+              ;;
+            token-missing | push-refused)
+              {
+                if [ "$RESULT" = "token-missing" ]; then
+                  printf 'Ana proje kendi GitHub Actions dosyalarını değiştirdi. Bunları almak için `UPSTREAM_SYNC_TOKEN` anahtarı gerekiyor, repoda bu anahtar yok.\n\n'
+                else
+                  printf 'Birleştirme sorunsuz oldu ama GitHub `main` dalına yazmayı reddetti. `UPSTREAM_SYNC_TOKEN` anahtarının süresi dolmuş veya izni eksik olabilir. Kesin neden çalışma kaydında yazar.\n\n'
+                fi
+                printf '`main` dalına dokunulmadı.\n\n'
+                if [ -s "$files" ]; then
+                  printf '**Gelen Actions dosyaları**\n\n```text\n%s\n```\n\n' "$(head -n 100 "$files")"
+                fi
+                printf 'Anahtar yalnızca bu repo için, **Contents: Read and write** ve **Workflows: Read and write** izinleriyle oluşturulmalı. Yeri: **Settings > Secrets and variables > Actions**.\n'
+              } > "$body"
+              ;;
+            *)
+              echo "::error::Unknown result '$RESULT'."
+              exit 1
+              ;;
+          esac
+
+          {
+            printf '\nAna projedeki son commit: %s/%s/commit/%s\n' "$GITHUB_SERVER_URL" "$UPSTREAM_REPO" "$UPSTREAM_SHA"
+            printf 'Çalışma kaydı: %s\n\n' "$run_url"
+            printf 'Bu kayıt, güncelleme yeniden alınabildiğinde kendiliğinden kapanır.\n'
+          } >> "$body"
+          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+
+          if ! number=$(find_issue); then
+            echo "::error::The issue could not be written. Turn on Issues under Settings > General > Features."
+            exit 1
+          fi
+          if [ -n "$number" ]; then
+            gh api -X PATCH "$api/$number" -F "body=@$body" --silent
+          elif ! gh api -X POST "$api" -f "title=$title" -F "body=@$body" --silent; then
+            echo "::error::The issue could not be written. Turn on Issues under Settings > General > Features."
+            exit 1
+          fi
+          echo "::warning::Upstream was not merged ($RESULT). See the open issue."
