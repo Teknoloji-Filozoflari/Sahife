@@ -188,6 +188,7 @@
   "POST /auth/magic-links/login",
   "POST /auth/oidc/:slug/link-state",
   "POST /auth/oidc/:slug/preview-state",
+  "POST /auth/single-user/session",
   "POST /authors/:id/image",
   "POST /book-dock/finalize/discard-duplicates",
   "POST /book-dock/finalize/preview",

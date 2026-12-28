@@ -4,11 +4,18 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { registerAuthGuard } from '../guards/auth.guard'
 
-const { authState, statusState, sessionGate, openChangePasswordMock } = vi.hoisted(() => ({
+const { authState, statusState, sessionGate, openChangePasswordMock, openSingleUserSessionMock } = vi.hoisted(() => ({
   authState: { user: null as Record<string, unknown> | null },
-  statusState: { publicDemo: false, needsSetup: false, allowRegistration: false, passwordLoginEnabled: true },
+  statusState: {
+    publicDemo: false,
+    needsSetup: false,
+    allowRegistration: false,
+    passwordLoginEnabled: true,
+    singleUser: undefined as { username: string; passwordRequired: boolean } | undefined,
+  },
   sessionGate: { resolved: Promise.resolve() },
   openChangePasswordMock: vi.fn<(force: boolean) => void>(),
+  openSingleUserSessionMock: vi.fn<() => Promise<boolean>>(),
 }))
 
 vi.mock('@/features/auth/composables/useSessionBootstrap', () => ({
@@ -16,7 +23,7 @@ vi.mock('@/features/auth/composables/useSessionBootstrap', () => ({
 }))
 
 vi.mock('@/features/auth/composables/useAuth', () => ({
-  useAuth: () => ({ user: ref(authState.user) }),
+  useAuth: () => ({ user: ref(authState.user), openSingleUserSession: openSingleUserSessionMock }),
 }))
 
 vi.mock('@/features/auth/composables/useSetupStatus', () => ({
@@ -33,6 +40,7 @@ vi.mock('@/features/auth/composables/useLoginOptions', () => ({
       passwordLoginEnabled: statusState.passwordLoginEnabled,
       allowRegistration: statusState.passwordLoginEnabled && statusState.allowRegistration,
       oidcProviders: [],
+      singleUser: statusState.singleUser,
     }
     return {
       loginOptions: ref(options),
@@ -77,10 +85,56 @@ beforeEach(() => {
   vi.clearAllMocks()
   authState.user = null
   statusState.publicDemo = false
+  statusState.singleUser = undefined
   statusState.needsSetup = false
   statusState.allowRegistration = false
   statusState.passwordLoginEnabled = true
   sessionGate.resolved = Promise.resolve()
+})
+
+describe('auth guard: single user', () => {
+  function openAsOwner() {
+    openSingleUserSessionMock.mockImplementation(async () => {
+      authState.user = { isSuperuser: true, isDefaultPassword: false, permissions: ['*'], settings: {} }
+      return true
+    })
+  }
+
+  it('opens the requested page directly when no password is set', async () => {
+    statusState.singleUser = { username: 'sahife', passwordRequired: false }
+    openAsOwner()
+    const router = makeRouter()
+    await router.push('/annotations')
+    expect(router.currentRoute.value.fullPath).toBe('/annotations')
+    await router.push('/requests')
+    expect(openSingleUserSessionMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips the sign-in page when no password is set', async () => {
+    statusState.singleUser = { username: 'sahife', passwordRequired: false }
+    openAsOwner()
+    const router = makeRouter()
+    await router.push('/login?redirect=/annotations')
+    expect(router.currentRoute.value.fullPath).toBe('/annotations')
+  })
+
+  it('stays on the sign-in page when the server refuses this browser', async () => {
+    statusState.singleUser = { username: 'sahife', passwordRequired: false }
+    openSingleUserSessionMock.mockResolvedValue(false)
+    const router = makeRouter()
+    await router.push('/annotations')
+    expect(router.currentRoute.value.path).toBe('/login')
+  })
+
+  it('asks for the password, and offers no password reset, when one is set', async () => {
+    statusState.singleUser = { username: 'sahife', passwordRequired: true }
+    const router = makeRouter()
+    await router.push('/annotations')
+    expect(router.currentRoute.value.path).toBe('/login')
+    await router.push('/forgot-password')
+    expect(router.currentRoute.value.path).toBe('/login')
+    expect(openSingleUserSessionMock).not.toHaveBeenCalled()
+  })
 })
 
 describe('auth guard: unreachable server at boot', () => {

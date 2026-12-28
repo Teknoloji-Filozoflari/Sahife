@@ -8,6 +8,7 @@ import { LoginError, useAuth } from './composables/useAuth'
 import { useOidc } from './composables/useOidc'
 import { useSetupStatus } from './composables/useSetupStatus'
 import { useLoginOptions } from './composables/useLoginOptions'
+import { singleUserMessage } from './single-user-messages'
 import AuthAlert from './components/AuthAlert.vue'
 import AuthField from './components/AuthField.vue'
 import AuthShell from './components/AuthShell.vue'
@@ -18,7 +19,9 @@ const { login } = useAuth()
 const { initiateLogin } = useOidc()
 const { setupStatusError, fetchSetupStatus } = useSetupStatus()
 const { loginOptions, loginOptionsError, fetchLoginOptions } = useLoginOptions()
-const passwordLoginEnabled = computed(() => loginOptions.value?.passwordLoginEnabled === true)
+const singleUser = computed(() => loginOptions.value?.singleUser)
+const openedOnlyLocally = computed(() => singleUser.value?.passwordRequired === false)
+const passwordLoginEnabled = computed(() => loginOptions.value?.passwordLoginEnabled === true && !openedOnlyLocally.value)
 const allowRegistration = computed(() => loginOptions.value?.allowRegistration === true)
 
 const route = useRoute()
@@ -90,7 +93,7 @@ async function handleSubmit() {
   credentialsRejected.value = false
   loading.value = true
   try {
-    await login(username.value, password.value)
+    await login(singleUser.value?.username ?? username.value, password.value)
   } catch (err) {
     errorCode.value = err instanceof LoginError ? (err.errorCode ?? null) : null
     error.value = resolveLoginError(err)
@@ -126,7 +129,7 @@ async function handleOidcLogin(provider: OidcProviderPublic) {
 
       <AuthAlert v-if="error" id="login-error" :icon="accountLocked ? Lock : CircleAlert">
         {{ error }}
-        <template v-if="accountLocked && passwordLoginEnabled" #action>
+        <template v-if="accountLocked && passwordLoginEnabled && !singleUser" #action>
           <RouterLink
             to="/forgot-password"
             class="inline-flex items-center gap-1 text-[0.78125rem] font-semibold underline decoration-foreground/35 underline-offset-[3px] hover:decoration-current focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -136,6 +139,8 @@ async function handleOidcLogin(provider: OidcProviderPublic) {
           </RouterLink>
         </template>
       </AuthAlert>
+
+      <AuthAlert v-if="openedOnlyLocally" :icon="Lock">{{ singleUserMessage('localOnly') }}</AuthAlert>
 
       <AuthAlert v-if="showOptionsError" :icon="CircleAlert">
         {{ t('auth.login.errors.optionsUnavailable') }}
@@ -159,7 +164,8 @@ async function handleOidcLogin(provider: OidcProviderPublic) {
       :class="{ 'mt-4': error || showOptionsError || justRegistered || justReset }"
       @submit.prevent="handleSubmit"
     >
-      <AuthField id="username" v-model="username" :label="t('auth.fields.username')" autocomplete="username" required :disabled="loading" />
+      <input v-if="singleUser" type="text" name="username" autocomplete="username" :value="singleUser.username" readonly hidden />
+      <AuthField v-else id="username" v-model="username" :label="t('auth.fields.username')" autocomplete="username" required :disabled="loading" />
       <AuthField
         id="password"
         ref="passwordField"
@@ -172,7 +178,7 @@ async function handleOidcLogin(provider: OidcProviderPublic) {
         :invalid="credentialsRejected"
         :describedby="credentialsRejected ? 'login-error' : undefined"
       >
-        <template #aside>
+        <template v-if="!singleUser" #aside>
           <RouterLink
             to="/forgot-password"
             class="text-[0.8125rem] font-medium text-primary hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

@@ -12,6 +12,7 @@ import { generateNonce, generatePkce } from '@/features/auth/composables/useOidc
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { usePermissions } from '@/features/auth/composables/usePermissions'
 import { MAX_PROFILE_AVATAR_BYTES, useProfileAvatar } from '@/features/auth/composables/useProfileAvatar'
+import { singleUserMessage } from '@/features/auth/single-user-messages'
 import { useChangePasswordDialog } from '@/composables/useChangePasswordDialog'
 import SettingsPageHeader from './SettingsPageHeader.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
@@ -75,6 +76,7 @@ const accountEditBlocked = computed(() => isDemoRestrictedAccount.value)
 const canChangePassword = computed(
   () =>
     loginOptions.value?.passwordLoginEnabled === true &&
+    !loginOptions.value.singleUser &&
     !accountEditBlocked.value &&
     user.value?.provisioningMethod !== 'oidc' &&
     user.value?.provisioningMethod !== 'shared',
@@ -88,6 +90,7 @@ const accountTypeLabel = computed(() => {
 })
 
 const passwordHint = computed(() => {
+  if (loginOptions.value?.singleUser) return singleUserMessage('passwordOnServer')
   if (user.value?.provisioningMethod === 'oidc') return t('settings.account.profile.passwordHintOidc')
   if (user.value?.provisioningMethod === 'shared') return t('settings.account.profile.passwordHintShared')
   return t('settings.account.profile.passwordHint')

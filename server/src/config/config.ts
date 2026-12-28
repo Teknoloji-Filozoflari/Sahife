@@ -32,6 +32,8 @@ export const authConfig = registerAs('auth', () => ({
   refreshRotationGraceMs: parsePositiveInteger(process.env.AUTH_REFRESH_ROTATION_GRACE_MS, 30_000),
   passwordLoginEnabled: !parseBooleanFlag(process.env.DISABLE_LOCAL_AUTH, false),
   publicDemo: parseBooleanFlag(process.env.PUBLIC_DEMO, false),
+  singleUser: parseBooleanFlag(process.env.SINGLE_USER, false),
+  singleUserPassword: process.env.SINGLE_USER_PASSWORD || undefined,
   magicLinkTurnstileSiteKey: process.env.MAGIC_LINK_TURNSTILE_SITE_KEY?.trim() || undefined,
   magicLinkTurnstileSecretKey: process.env.MAGIC_LINK_TURNSTILE_SECRET_KEY?.trim() || undefined,
   magicLinkTurnstileHostname: process.env.MAGIC_LINK_TURNSTILE_HOSTNAME?.trim().toLowerCase() || undefined,

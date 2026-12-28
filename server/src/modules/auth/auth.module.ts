@@ -18,6 +18,9 @@ import { AuthenticatorService } from './authenticator.service';
 import { JwtStrategy } from './jwt.strategy';
 import { MagicLinkRepository } from './magic-link.repository';
 import { MagicLinkService } from './magic-link.service';
+import { SingleUserController } from './single-user/single-user.controller';
+import { SingleUserRepository } from './single-user/single-user.repository';
+import { SingleUserService } from './single-user/single-user.service';
 import { MagicLinkTurnstileService } from './magic-link-turnstile.service';
 import { BackchannelLogoutService } from './oidc/backchannel-logout.service';
 import { OidcClaimExtractorService } from './oidc/oidc-claim-extractor.service';
@@ -53,7 +56,7 @@ import { OidcTokenValidatorService } from './oidc/oidc-token-validator.service';
     EmailModule,
     ApiKeyModule,
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, SingleUserController],
   providers: [
     AuthService,
     AuthenticatorService,
@@ -72,6 +75,8 @@ import { OidcTokenValidatorService } from './oidc/oidc-token-validator.service';
     OidcSessionRepository,
     OidcGroupMappingService,
     BackchannelLogoutService,
+    SingleUserRepository,
+    SingleUserService,
     OidcCleanupService,
     OidcCleanupJob,
   ],

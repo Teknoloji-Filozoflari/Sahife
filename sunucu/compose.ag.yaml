@@ -1,0 +1,19 @@
+# Ev ağı ya da VPN: Caddy yalnız SAHIFE_AG_ADRESI'ni dinler, uygulamanın kendisi dışarıya açılmaz.
+# Portu Docker'a o adreste açtırmak yetmez: sunucu açılırken VPN henüz bağlı değilse Docker bir daha denemez.
+services:
+  app:
+    environment:
+      SINGLE_USER_PUBLISHED_PORT: "${SAHIFE_AG_ADRESI:?SAHIFE_AG_ADRESI ayarla}:${SAHIFE_AG_PORTU:-3000}"
+  caddy:
+    container_name: sahife-caddy
+    image: caddy:2-alpine
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      SAHIFE_AG_ADRESI: "${SAHIFE_AG_ADRESI}"
+      SAHIFE_AG_PORTU: "${SAHIFE_AG_PORTU:-3000}"
+    volumes:
+      - ./sunucu/Caddyfile.ag:/etc/caddy/Caddyfile:ro

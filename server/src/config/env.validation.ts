@@ -4,6 +4,7 @@ import { isIP } from 'node:net';
 import { z } from 'zod';
 
 import { DEV_CLIENT_ORIGIN } from './dev-client-origin';
+import { singleUserEnvError } from './single-user-env';
 
 /** The value `.env.example` ships and `authConfig` falls back to, so it is public. */
 const DEFAULT_JWT_SECRET = 'change-me-in-production';
@@ -66,6 +67,9 @@ const envSchema = z.object({
   SETUP_BOOTSTRAP_TOKEN: z.string().optional(),
   DISABLE_LOCAL_AUTH: booleanEnvFlag('DISABLE_LOCAL_AUTH'),
   PUBLIC_DEMO: booleanEnvFlag('PUBLIC_DEMO'),
+  SINGLE_USER: booleanEnvFlag('SINGLE_USER'),
+  SINGLE_USER_PASSWORD: z.string().optional(),
+  SINGLE_USER_PUBLISHED_PORT: z.string().trim().optional(),
   MAGIC_LINK_TURNSTILE_SITE_KEY: z.string().trim().optional(),
   MAGIC_LINK_TURNSTILE_SECRET_KEY: z.string().trim().optional(),
   MAGIC_LINK_TURNSTILE_HOSTNAME: z
@@ -212,6 +216,17 @@ export function validateEnv(config: Record<string, unknown>) {
   }
   if (isEnabledFlag(result.data.PUBLIC_DEMO) && !siteKey) {
     throw new Error('Environment validation failed:\n  PUBLIC_DEMO: PUBLIC_DEMO requires the three MAGIC_LINK_TURNSTILE_* settings');
+  }
+  if (isEnabledFlag(result.data.SINGLE_USER)) {
+    const error = singleUserEnvError({
+      password: result.data.SINGLE_USER_PASSWORD,
+      host: result.data.HOST,
+      publishedPort: result.data.SINGLE_USER_PUBLISHED_PORT,
+      urls: [result.data.APP_URL, result.data.CLIENT_URL],
+      publicDemo: isEnabledFlag(result.data.PUBLIC_DEMO),
+      passwordLoginDisabled: isEnabledFlag(result.data.DISABLE_LOCAL_AUTH),
+    });
+    if (error) throw new Error(`Environment validation failed:\n  ${error}`);
   }
   return result.data;
 }

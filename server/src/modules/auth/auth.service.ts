@@ -43,6 +43,7 @@ import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { SetupDto } from './dto/setup.dto';
 import { MagicLinkRepository } from './magic-link.repository';
+import { SINGLE_USER_USERNAME } from './single-user/single-user.constants';
 import { AppSettingsService } from '../app-settings/app-settings.service';
 import { OidcProviderService } from '../app-settings/oidc-provider.service';
 import { AuthenticationPolicyService } from '../../common/services/authentication-policy.service';
@@ -102,7 +103,7 @@ export class AuthService {
 
   // A self-registered account would be a real account, outside the demo's limits, so the demo never opens sign-up.
   private async isRegistrationOpen(): Promise<boolean> {
-    if (this.auth.publicDemo) return false;
+    if (this.auth.publicDemo || this.auth.singleUser) return false;
     return (await this.appSettings.getValue(APP_SETTING_KEYS.ALLOW_REGISTRATION)) === 'true';
   }
 
@@ -179,6 +180,7 @@ export class AuthService {
     const passwordLoginEnabled = this.authenticationPolicy.isPasswordLoginEnabled();
     return {
       ...(this.auth.publicDemo ? { publicDemo: true } : {}),
+      ...(this.auth.singleUser ? { singleUser: { username: SINGLE_USER_USERNAME, passwordRequired: Boolean(this.auth.singleUserPassword) } } : {}),
       passwordLoginEnabled,
       magicLinkTurnstileSiteKey: this.auth.magicLinkTurnstileSiteKey,
       allowRegistration: passwordLoginEnabled && allowRegistration,
@@ -512,6 +514,7 @@ export class AuthService {
 
   async forgotPassword(dto: ForgotPasswordDto, ip?: string): Promise<void> {
     this.authenticationPolicy.assertPasswordLoginEnabled();
+    this.assertPasswordChangesAllowed();
     if (!(await this.systemMailService.isConfigured())) {
       throw new ServiceUnavailableException('Self-service password reset is not configured. Contact your administrator.');
     }
@@ -554,6 +557,7 @@ export class AuthService {
 
   async resetPassword(dto: ResetPasswordDto, ip?: string): Promise<void> {
     this.authenticationPolicy.assertPasswordLoginEnabled();
+    this.assertPasswordChangesAllowed();
     const tokenHash = sha256(dto.token);
 
     const row = await this.db.query.passwordResetTokens.findFirst({
@@ -609,6 +613,7 @@ export class AuthService {
 
   async changePassword(userId: number, dto: ChangePasswordDto, reply: FastifyReply, ip?: string) {
     this.authenticationPolicy.assertPasswordLoginEnabled();
+    this.assertPasswordChangesAllowed();
     const user = await this.db.query.users.findFirst({
       where: eq(schema.users.id, userId),
     });
@@ -659,6 +664,11 @@ export class AuthService {
       description: `User '${user.username}' changed their password`,
       ip,
     });
+  }
+
+  /** With one owner the server's settings hold the password, so a change made here would be undone at the next start. */
+  private assertPasswordChangesAllowed() {
+    if (this.auth.singleUser) throw new ForbiddenException('The password is set in the server settings');
   }
 
   private normalizeAuthenticationMethod(value: string): AuthenticationMethodValue {

@@ -117,6 +117,7 @@ describe('config', () => {
       refreshRotationGraceMs: 30_000,
       passwordLoginEnabled: true,
       publicDemo: false,
+      singleUser: false,
     });
     expect(emailConfig().encryptionKey).toBe('');
     expect(migrationConfig()).toEqual({ encryptionKey: '', importRoot: undefined });

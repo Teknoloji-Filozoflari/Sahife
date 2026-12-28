@@ -1,0 +1,10 @@
+{
+	admin off
+	persist_config off
+}
+
+http://:{$SAHIFE_AG_PORTU} {
+	bind {$SAHIFE_AG_ADRESI}
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:{$SAHIFE_AG_PORTU}
+}

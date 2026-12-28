@@ -1,0 +1,13 @@
+# Kökteki docker-compose.yml'in üstüne gelir: Sahife'yi bu klasördeki koddan derler.
+# Sunucu-Kur.sh bu dosyayı .env içindeki COMPOSE_FILE ile etkinleştirir.
+name: sahife
+services:
+  app:
+    container_name: sahife-app
+    build: .
+    pull_policy: build
+    environment:
+      # Uygulama dışarıya nasıl açıldığını göremez; parolasız açılıp açılamayacağını buna bakarak anlar.
+      SINGLE_USER_PUBLISHED_PORT: "${APP_PORT:-3000}"
+  postgres:
+    container_name: sahife-db

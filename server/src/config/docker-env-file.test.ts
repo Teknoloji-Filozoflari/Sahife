@@ -50,6 +50,7 @@ describe('Docker file-backed environment values', () => {
     'READ_ALOUD_WORKER_TOKEN',
     'POSTGRES_PASSWORD',
     'SETUP_BOOTSTRAP_TOKEN',
+    'SINGLE_USER_PASSWORD',
   ])('loads %s from a mounted file', (name) => {
     const secretPath = join(secretDir, 'secret-value');
     writeFileSync(secretPath, `${name}-from-file`);
