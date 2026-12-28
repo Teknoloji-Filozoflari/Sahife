@@ -193,7 +193,7 @@ async function onLibrarySaved(library: Library) {
           :aria-label="t('components.sidebar.dashboard')"
           @click="handleNavigate"
         >
-          <BrandWordmark :height="16.5" class="shrink-0 text-sidebar-foreground group-data-[collapsible=icon]:hidden" />
+          <BrandWordmark :height="26" class="shrink-0 text-sidebar-foreground group-data-[collapsible=icon]:hidden" />
           <BrandMark :size="28" class="hidden shrink-0 text-sidebar-foreground group-data-[collapsible=icon]:block" />
         </RouterLink>
         <SidebarTrigger

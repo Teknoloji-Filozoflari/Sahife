@@ -1,5 +1,6 @@
 import type { TtsCurrentBook } from '../lib/tts-state'
 import { createCoverFillArtworkUrl } from '@/features/book/lib/cover-fill-artwork'
+import { APP_NAME } from '@/lib/brand'
 
 export function useTtsMediaSession() {
   let artworkUrl: string | null = null
@@ -20,7 +21,7 @@ export function useTtsMediaSession() {
       new MediaMetadata({
         title: book.title,
         artist: book.author ?? '',
-        album: 'BookOrbit',
+        album: APP_NAME,
         artwork,
       })
 

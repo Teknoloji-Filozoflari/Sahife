@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { CheckCircle2, ChevronLeft, ChevronRight, Download, Search, X, XCircle } from '@lucide/vue'
 import type { HardcoverImportMatchMethod, HardcoverImportPreview, HardcoverImportPreviewOutcome, HardcoverImportPreviewRow } from '@bookorbit/types'
 import { useModal } from '@/composables/useModal'
+import { APP_NAME } from '@/lib/brand'
 
 const { t } = useI18n()
 
@@ -416,7 +417,7 @@ function normalizeSearch(value: string): string {
               </div>
 
               <div class="min-w-0 text-xs">
-                <p class="font-medium text-muted-foreground">BookOrbit</p>
+                <p class="font-medium text-muted-foreground">{{ APP_NAME }}</p>
                 <p class="truncate">{{ localStatusLabel(row) }}</p>
                 <p class="truncate text-muted-foreground">{{ matchMethodLabel(row) }} / {{ confidenceLabel(row) }}</p>
               </div>
@@ -424,7 +425,7 @@ function normalizeSearch(value: string): string {
               <div class="min-w-0 text-xs">
                 <p class="font-medium text-muted-foreground">{{ t('hardcover.review.column.progress') }}</p>
                 <p class="truncate">{{ progressLabel(row.importedProgressPercent) }} Hardcover</p>
-                <p class="truncate text-muted-foreground">{{ progressLabel(row.localProgressPercent) }} BookOrbit</p>
+                <p class="truncate text-muted-foreground">{{ progressLabel(row.localProgressPercent) }} {{ APP_NAME }}</p>
                 <p class="truncate" :class="progressOutcomeClass(row)">{{ progressOutcomeLabel(row) }}</p>
               </div>
 

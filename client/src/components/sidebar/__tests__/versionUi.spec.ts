@@ -68,7 +68,7 @@ describe('buildSidebarVersionUi', () => {
     const ui = buildSidebarVersionUi('sha-abc1234', true, 'v1.2.4')
 
     expect(ui.currentLabel).toBe('sha-abc1234')
-    expect(ui.currentHref).toBe('https://github.com/bookorbit/bookorbit/commit/abc1234')
+    expect(ui.currentHref).toBe('https://github.com/Teknoloji-Filozoflari/sahife/commit/abc1234')
     expect(ui.showUpdate).toBe(false)
   })
 
@@ -83,14 +83,14 @@ describe('buildSidebarVersionUi', () => {
     const ui = buildSidebarVersionUi('sha-1234567890abcdef1234567890abcdef12345678', null, null)
 
     expect(ui.currentLabel).toBe('sha-1234567890ab')
-    expect(ui.currentHref).toBe('https://github.com/bookorbit/bookorbit/commit/1234567890abcdef1234567890abcdef12345678')
+    expect(ui.currentHref).toBe('https://github.com/Teknoloji-Filozoflari/sahife/commit/1234567890abcdef1234567890abcdef12345678')
   })
 
   it('links short sha versions to the matching commit page', () => {
     const ui = buildSidebarVersionUi('sha-1234567890ab', null, null)
 
     expect(ui.currentLabel).toBe('sha-1234567890ab')
-    expect(ui.currentHref).toBe('https://github.com/bookorbit/bookorbit/commit/1234567890ab')
+    expect(ui.currentHref).toBe('https://github.com/Teknoloji-Filozoflari/sahife/commit/1234567890ab')
   })
 
   it('does not enable the update release arrow when updateAvailable is null', () => {

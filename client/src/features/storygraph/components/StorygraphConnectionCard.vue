@@ -5,6 +5,7 @@ import { Link, Save, CheckCircle2, AlertCircle, Info, Loader2, Unlink } from '@l
 import { toast } from 'vue-sonner'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import ExcludedLibrariesPicker from '@/features/library/components/ExcludedLibrariesPicker.vue'
+import { APP_NAME } from '@/lib/brand'
 import { SECRET_INPUT_ATTRS } from '@/lib/secret-input'
 import { useStorygraphSettings } from '../composables/useStorygraphSettings'
 
@@ -256,7 +257,7 @@ function selectBookSyncMode(mode: 'all_eligible' | 'selected_only') {
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm">Sync on progress update</p>
-          <p class="text-xs text-muted-foreground mt-0.5">Push reading progress when BookOrbit or KOReader progress changes.</p>
+          <p class="text-xs text-muted-foreground mt-0.5">Push reading progress when {{ APP_NAME }} or KOReader progress changes.</p>
         </div>
         <ToggleSwitch v-model="form.autoSyncOnProgressUpdate" :disabled="!form.enabled" />
       </div>

@@ -6,6 +6,7 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { APP_NAME } from './src/lib/brand'
 import { lucideIconsPlugin } from './build/vite-plugin-lucide-icons'
 
 const apiAgent = new Agent({ keepAlive: true })
@@ -39,8 +40,8 @@ export default defineConfig({
         'maskable-icon-512x512.png',
       ],
       manifest: {
-        name: 'BookOrbit',
-        short_name: 'BookOrbit',
+        name: APP_NAME,
+        short_name: APP_NAME,
         description: 'Your personal book library and reading space',
         theme_color: '#1e1e18',
         background_color: '#fafaf8',

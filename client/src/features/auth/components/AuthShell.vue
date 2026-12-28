@@ -3,6 +3,7 @@ import { useTemplateRef } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import BrandWordmark from '@/components/BrandWordmark.vue'
 import PublicLegalNotices from '@/components/legal/PublicLegalNotices.vue'
+import { APP_NAME } from '@/lib/brand'
 import AuthAppearanceToolbar from './AuthAppearanceToolbar.vue'
 import AuthGalaxy from './AuthGalaxy.vue'
 
@@ -29,8 +30,8 @@ const notices = useTemplateRef('notices')
       aria-labelledby="auth-heading"
     >
       <p class="text-foreground" :class="split ? 'mb-10' : 'mb-7'">
-        <span class="sr-only">BookOrbit</span>
-        <BrandWordmark :height="split ? 34 : 30" />
+        <span class="sr-only">{{ APP_NAME }}</span>
+        <BrandWordmark :height="split ? 48 : 42" />
       </p>
       <header :class="split ? 'mb-6' : 'mb-5'">
         <h1

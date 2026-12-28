@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { AlertTriangle, RotateCcw } from '@lucide/vue'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
+import { APP_NAME } from '@/lib/brand'
 
 const props = defineProps<{
   open: boolean
@@ -40,8 +41,8 @@ function handleConfirm() {
           <div class="min-w-0">
             <DialogTitle class="text-base font-semibold text-foreground">Reset reading state?</DialogTitle>
             <p class="mt-1.5 text-sm leading-6 text-muted-foreground">
-              This clears BookOrbit and synced Kobo/KOReader progress, reading sessions, and reading dates for this book. Highlights, notes, and book
-              files are kept.
+              This clears {{ APP_NAME }} and synced Kobo/KOReader progress, reading sessions, and reading dates for this book. Highlights, notes, and
+              book files are kept.
             </p>
           </div>
         </div>

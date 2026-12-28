@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { formatDate as formatLocaleDate } from '@/i18n/formatters'
+import { APP_NAME } from '@/lib/brand'
 import {
   AlertTriangle,
   Archive,
@@ -2008,7 +2009,7 @@ async function handleDownloadPlugin() {
                 </p>
               </div>
               <div class="min-w-0 rounded-md border border-border bg-background px-3 py-2">
-                <p class="text-xs font-medium text-muted-foreground">BookOrbit</p>
+                <p class="text-xs font-medium text-muted-foreground">{{ APP_NAME }}</p>
                 <p class="mt-1 text-sm font-medium text-foreground truncate">
                   {{ pendingLinkTarget.title ?? t('settings.reader.koreader.hashLinks.untitledBook') }}
                 </p>

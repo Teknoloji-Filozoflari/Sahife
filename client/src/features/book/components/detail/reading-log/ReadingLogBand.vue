@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { BookReadingSession, BookReadingSessionStats } from '@bookorbit/types'
+import { APP_NAME } from '@/lib/brand'
 import { useReadingLogInsights } from '@/features/book/composables/useReadingLogInsights'
 import ReadingLogProgressChart from './ReadingLogProgressChart.vue'
 import ReadingLogTraceChart from './ReadingLogTraceChart.vue'
@@ -60,7 +61,7 @@ const subtitle = computed(() => {
 const legend = computed(() =>
   view.value === 'trace'
     ? [
-        { key: 'bookorbit', label: 'BookOrbit', color: 'var(--pill-web)', shape: 'block' as const },
+        { key: 'bookorbit', label: APP_NAME, color: 'var(--pill-web)', shape: 'block' as const },
         { key: 'koreader', label: 'KOReader', color: 'var(--pill-koreader)', shape: 'block' as const },
         { key: 'kobo', label: 'Kobo', color: 'var(--pill-kobo)', shape: 'block' as const },
         { key: 'backtrack', label: t('book.detail.readingLog.band.legendBacktrack'), color: 'var(--pill-warning)', shape: 'block' as const },

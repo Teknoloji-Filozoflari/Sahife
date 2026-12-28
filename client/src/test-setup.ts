@@ -1,5 +1,10 @@
 import { config } from '@vue/test-utils'
+import { vi } from 'vitest'
 import { i18n } from '@/i18n'
+
+// Specs that come from upstream assert upstream's copy, name included. Leaving the catalog unbranded here
+// lets them merge unchanged; src/i18n/brand.spec.ts covers the swap to Sahife's name.
+vi.mock('@/i18n/brand', () => ({ brandMessages: <T>(messages: T): T => messages }))
 
 // Fails loudly if `--no-experimental-webstorage` ever stops reaching the workers (see the execArgv
 // note in vitest.config.ts). Node's own Web Storage globals shadow jsdom's, and the resulting
