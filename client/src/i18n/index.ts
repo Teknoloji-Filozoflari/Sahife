@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, LOCALE_DIRECTIONS, type Locale } from '@bookorbit/types
 import en from '@/locales/en.json'
 import { brandMessages } from './brand'
 import { compileIcuCatalog } from './icu'
+import { loadSahifeCatalog } from './sahife-locales'
 
 export type MessageSchema = typeof en
 type LocaleMessageTree = { [key: string]: string | LocaleMessageTree }
@@ -23,7 +24,7 @@ const loaded = new Set<Locale>([DEFAULT_LOCALE])
 
 export async function loadLocaleMessages(locale: Locale): Promise<void> {
   if (loaded.has(locale)) return
-  const messages = (await import(`../locales/${locale}.json`)) as { default: LocaleMessageTree }
+  const messages = (await (loadSahifeCatalog(locale) ?? import(`../locales/${locale}.json`))) as { default: LocaleMessageTree }
   const compiled = compileIcuCatalog(brandMessages(messages.default), locale)
   i18n.global.setLocaleMessage(locale, compiled as MessageSchema)
   loaded.add(locale)

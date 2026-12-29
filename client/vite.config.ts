@@ -3,6 +3,7 @@ import { Agent } from 'node:http'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { sahifeLocalesPlugin } from './build/vite-plugin-sahife-locales'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -24,6 +25,7 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    sahifeLocalesPlugin(),
     vueDevTools(),
     tailwindcss(),
     lucideIconsPlugin(),

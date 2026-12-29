@@ -12,7 +12,7 @@ export const UPSTREAM_REPOSITORY_URL = 'https://github.com/bookorbit/bookorbit'
 /** Wording fixed by ADDITIONAL_TERMS.md section 3. Do not translate or rephrase it. */
 export const MODIFIED_VERSION_NOTICE = 'This is a modified version of BookOrbit and is not an official BookOrbit release.'
 /** When Sahife last changed BookOrbit, as section 3 requires. Update it with each round of changes. */
-export const MODIFIED_ON = '2026-12-28'
+export const MODIFIED_ON = '2026-12-29'
 
 const COMMIT_VERSION_PATTERN = /^(?:sha-)?([0-9a-f]{7,40})$/i
 

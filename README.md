@@ -6,7 +6,7 @@
 </h1>
 
 **This is a modified version of BookOrbit and is not an official BookOrbit release.**<br>
-Last modified: 2026-12-28. Original project: <https://github.com/bookorbit/bookorbit>. To put Sahife on your own server, see [sunucu/README.md](sunucu/README.md) (Turkish). The text below is BookOrbit's own README.
+Last modified: 2026-12-29. Original project: <https://github.com/bookorbit/bookorbit>. To put Sahife on your own server, see [sunucu/README.md](sunucu/README.md) (Turkish). The text below is BookOrbit's own README.
 
 A self-hosted library and reading platform for ebooks, PDFs, audiobooks, and comics.
 
