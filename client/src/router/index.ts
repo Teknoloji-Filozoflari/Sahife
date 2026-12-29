@@ -185,8 +185,7 @@ export const routes: RouteRecordRaw[] = [
           {
             path: 'account/notifications',
             name: 'settings-notifications',
-            component: () => import('@/features/notifications/components/NotificationPreferences.vue'),
-            props: { embedded: true },
+            component: () => import('@/features/notification-channels/components/NotificationSettings.vue'),
             meta: {
               requiredPermission: Permission.NotificationAccess,
               forbiddenPermission: Permission.DemoRestricted,
@@ -549,6 +548,17 @@ export const routes: RouteRecordRaw[] = [
             meta: { maxWidth: 'max-w-5xl', title: () => t('titles.system.bookRadar') },
           },
           {
+            path: 'admin/notification-channels',
+            name: 'settings-admin-notification-channels',
+            component: () => import('@/features/notification-channels/components/NotificationChannelsSettings.vue'),
+            meta: {
+              maxWidth: 'max-w-[72rem]',
+              requiredPermission: Permission.ManageAppSettings,
+              permissionFallback: 'settings-account-profile',
+              title: () => t('titles.admin.notification-channels'),
+            },
+          },
+          {
             path: 'admin/audit-log',
             name: 'settings-admin-audit-log',
             component: () => import('@/features/audit/AuditLogPage.vue'),
@@ -803,13 +813,15 @@ export const routes: RouteRecordRaw[] = [
         path: '/tools',
         component: () => import('@/features/tools/views/ToolsView.vue'),
         children: [
-          { path: '', redirect: { name: 'tools-entity-manager' } },
+          { path: '', redirect: { name: 'tools-name-cleanup' } },
           {
-            path: 'entity-manager',
-            name: 'tools-entity-manager',
-            component: () => import('@/features/tools/entity-manager/views/EntityManagerView.vue'),
-            meta: { title: () => t('titles.entityManager') },
+            path: 'name-cleanup',
+            name: 'tools-name-cleanup',
+            component: () => import('@/features/tools/names/views/NamesView.vue'),
+            meta: { title: () => t('titles.nameCleanup') },
           },
+          // The Entity Manager became Name Cleanup; old links and bookmarks keep the kind and search they carry.
+          { path: 'entity-manager', redirect: (to) => ({ name: 'tools-name-cleanup', query: to.query }) },
           {
             path: 'bulk-rename',
             name: 'tools-bulk-rename',
@@ -836,7 +848,7 @@ export const routes: RouteRecordRaw[] = [
           },
           {
             path: ':pathMatch(.*)*',
-            redirect: { name: 'tools-entity-manager' },
+            redirect: { name: 'tools-name-cleanup' },
           },
         ],
       },

@@ -18,6 +18,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     pool: 'threads',
+    setupFiles: ['vitest.sahife.setup.ts'],
     maxWorkers: process.env.CI ? undefined : localMaxWorkers,
     testTimeout: 15_000,
     include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
