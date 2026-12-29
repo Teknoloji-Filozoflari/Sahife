@@ -1,4 +1,6 @@
-export const SUPPORTED_LOCALES = [
+import { SAHIFE_LOCALE_DIRECTIONS, SAHIFE_LOCALE_LABELS, SAHIFE_LOCALES, type SahifeLocale } from "./sahife-locales";
+
+export const UPSTREAM_SUPPORTED_LOCALES = [
   "en",
   "cs",
   "da",
@@ -25,12 +27,16 @@ export const SUPPORTED_LOCALES = [
   "zh",
   "zh-Hant",
 ] as const;
-export type Locale = (typeof SUPPORTED_LOCALES)[number];
+export type Locale = (typeof UPSTREAM_SUPPORTED_LOCALES)[number] | SahifeLocale;
+
+/** Upstream's languages, then the ones Sahife adds. A language both have is listed once. */
+export const SUPPORTED_LOCALES: readonly Locale[] = [...new Set<Locale>([...UPSTREAM_SUPPORTED_LOCALES, ...SAHIFE_LOCALES])];
 
 export const DEFAULT_LOCALE: Locale = "en";
 
 /** Native display names for each supported locale, shown in the language picker. */
 export const LOCALE_LABELS: Record<Locale, string> = {
+  ...SAHIFE_LOCALE_LABELS,
   en: "English",
   cs: "Čeština",
   da: "Dansk",
@@ -59,6 +65,7 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 };
 
 export const LOCALE_DIRECTIONS: Record<Locale, "ltr" | "rtl"> = {
+  ...SAHIFE_LOCALE_DIRECTIONS,
   en: "ltr",
   cs: "ltr",
   da: "ltr",

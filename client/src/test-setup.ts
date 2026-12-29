@@ -6,6 +6,10 @@ import { i18n } from '@/i18n'
 // lets them merge unchanged; src/i18n/brand.spec.ts covers the swap to Sahife's name.
 vi.mock('@/i18n/brand', () => ({ brandMessages: <T>(messages: T): T => messages }))
 
+// They count and order upstream's languages too, so the ones Sahife adds stay out of them.
+// src/i18n/sahife-locales.spec.ts covers those.
+vi.mock('../../packages/types/src/sahife-locales', () => ({ SAHIFE_LOCALES: [], SAHIFE_LOCALE_LABELS: {}, SAHIFE_LOCALE_DIRECTIONS: {} }))
+
 // Fails loudly if `--no-experimental-webstorage` ever stops reaching the workers (see the execArgv
 // note in vitest.config.ts). Node's own Web Storage globals shadow jsdom's, and the resulting
 // `localStorage` reads as undefined, which otherwise surfaces as hundreds of unrelated "Cannot read

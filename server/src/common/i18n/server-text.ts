@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { DEFAULT_LOCALE, type Locale } from '@bookorbit/types';
+import { withSahifeText } from './sahife-server-text';
 
 /**
  * Text the server writes itself and sends to clients that show it as is: achievement names and
@@ -48,6 +49,7 @@ function catalog(locale: Locale): Catalog {
       loaded = {};
     }
   }
+  loaded = withSahifeText(directory, locale, NAMESPACE, loaded);
   catalogs.set(locale, loaded);
   return loaded;
 }
