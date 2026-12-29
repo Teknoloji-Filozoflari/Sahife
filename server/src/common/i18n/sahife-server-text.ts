@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 
-type Catalog = { [key: string]: string | Catalog };
+export type Catalog = { [key: string]: string | Catalog };
 
 function isTree(value: unknown): value is Catalog {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function overlay(base: Catalog, own: Catalog): Catalog {
+export function overlay(base: Catalog, own: Catalog): Catalog {
   const merged: Catalog = { ...base };
   for (const [key, value] of Object.entries(own)) {
     const current = merged[key];

@@ -1,19 +1,28 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { Agent } from 'node:http'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { sahifeLocalesPlugin } from './build/vite-plugin-sahife-locales'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { APP_NAME } from './src/lib/brand'
-import { lucideIconsPlugin } from './build/vite-plugin-lucide-icons'
+import { lucideIconsPlugin } from './build/vite-plugin-lucide-icons.ts'
+
+import { sahifeLocalesPlugin } from './build/vite-plugin-sahife-locales.ts'
+import { APP_NAME } from './src/lib/brand.ts'
 
 const apiAgent = new Agent({ keepAlive: true })
 /** Lets a second dev client point at a throwaway API instance, so restart testing leaves the main stack alone. */
 const apiTarget = process.env.BOOKORBIT_API_TARGET ?? 'http://localhost:6262'
 const offlineShellUrl = '__bookorbit_offline_shell'
+/** Alerts from the server. The hash changes the worker whenever this file does, so browsers that have an old one update. */
+const pushWorker = 'push-sw.js'
+const pushWorkerHash = createHash('sha256')
+  .update(readFileSync(new URL(`./public/${pushWorker}`, import.meta.url)))
+  .digest('hex')
+  .slice(0, 12)
 const localeCatalogModule = /[\\/]src[\\/]locales[\\/]([A-Za-z-]+)\.json(?:\?.*)?$/
 
 // https://vite.dev/config/
@@ -96,9 +105,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+        importScripts: [`${pushWorker}?v=${pushWorkerHash}`],
+        // The browser keeps an imported script with the worker, so the precache would only add a second copy.
         // Lucide icon files and non-English catalogs are fetched on demand and cached at runtime
         // below; precaching them would download every icon and every language on install.
-        globIgnores: ['**/assets/foliate/**', '**/assets/lucide/**', '**/assets/locale-catalog-*.js'],
+        globIgnores: [`**/${pushWorker}`, '**/assets/foliate/**', '**/assets/lucide/**', '**/assets/locale-catalog-*.js'],
         // Keep the offline shell at a separate path. Workbox maps '/' and its query variants to
         // precached index.html before the NetworkFirst route can contact the auth proxy.
         manifestTransforms: [

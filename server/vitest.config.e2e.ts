@@ -15,7 +15,7 @@ export default defineConfig({
     environment: 'node',
     pool: 'forks',
     fileParallelism: false,
-    setupFiles: ['test/e2e.setup.ts'],
+    setupFiles: ['vitest.sahife.setup.ts', 'test/e2e.setup.ts'],
     include: ['test/**/*.e2e-spec.ts'],
     passWithNoTests: true,
     reporters: process.env.CI ? ['default', 'github-actions'] : ['default'],
