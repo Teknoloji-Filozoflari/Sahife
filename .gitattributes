@@ -1,4 +1,5 @@
 server/bin/kepubify/* binary
 
-# README.md is Sahife's own page. Upstream Sync keeps it as it is when BookOrbit edits its README.
+# These files are Sahife's own. Upstream Sync keeps them as they are when BookOrbit edits its copies.
 /README.md merge=sahife
+/.github/FUNDING.yml merge=sahife
