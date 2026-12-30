@@ -60,6 +60,8 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # .gitattributes gives README.md this driver: "true" keeps Sahife's own page. Other files still conflict as usual.
+          git config merge.sahife.driver true
           if ! git merge --no-edit -m "chore: merge upstream ${upstream:0:9}" "$upstream"; then
             git -c core.quotePath=false status --porcelain=v1 | grep -E '^(DD|AU|UD|UA|DU|AA|UU) ' > "$files" || true
             git merge --abort || true
@@ -146,7 +148,7 @@ jobs:
                 list_files "Ana projede silinen, Sahife'de değişen dosyalar" "UD"
                 list_files "İki tarafta da silinen veya taşınan dosyalar" "DD"
                 printf '### Nasıl çözülür\n\n'
-                printf '```bash\ngit switch main\ngit pull\ngit fetch %s/%s.git %s\ngit merge FETCH_HEAD\n```\n\n' \
+                printf '```bash\ngit switch main\ngit pull\ngit fetch %s/%s.git %s\ngit -c merge.sahife.driver=true merge FETCH_HEAD\n```\n\n' \
                   "$GITHUB_SERVER_URL" "$UPSTREAM_REPO" "$UPSTREAM_BRANCH"
                 printf '1. İki tarafta da değişen dosyalarda `<<<<<<<` işaretli yerleri düzelt, sonra `git add dosya`.\n'
                 printf '2. Bilerek sildiğin dosya silinmiş kalsın istiyorsan `git rm dosya`, geri gelsin istiyorsan `git add dosya`.\n'
