@@ -60,7 +60,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # .gitattributes gives README.md this driver: "true" keeps Sahife's own page. Other files still conflict as usual.
+          # .gitattributes gives Sahife's own files this driver: "true" keeps them as they are. Other files still conflict as usual.
           git config merge.sahife.driver true
           if ! git merge --no-edit -m "chore: merge upstream ${upstream:0:9}" "$upstream"; then
             git -c core.quotePath=false status --porcelain=v1 | grep -E '^(DD|AU|UD|UA|DU|AA|UU) ' > "$files" || true
