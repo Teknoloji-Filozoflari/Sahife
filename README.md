@@ -10,7 +10,12 @@ E-kitap, PDF, çizgi roman ve sesli kitapların tek yerde; oku, dinle, kaldığ�
 [![Lisans: AGPL 3.0](https://img.shields.io/badge/Lisans-AGPL--3.0-blue)](LICENSE)
 [![BookOrbit üzerine kurulu](https://img.shields.io/badge/BookOrbit-%C3%BCzerine%20kurulu-555555)](https://github.com/bookorbit/bookorbit)
 
-[**Kur**](#kurulum) · [Neler yapabilir?](#neler-yapabilir) · [Sahife'ye özel olanlar](#sahifeye-özel-olanlar) · [Sık sorulanlar](#sık-sorulanlar) · [Lisans](#lisans-ve-bookorbit)
+[**Kur**](#kurulum) · [Neler yapabilir?](#neler-yapabilir) · [Ekran görüntüleri](#ekran-görüntüleri) · [Sahife'ye özel olanlar](#sahifeye-özel-olanlar) · [Sık sorulanlar](#sık-sorulanlar) · [Lisans](#lisans-ve-bookorbit)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sahife/genel-bakis-koyu.webp">
+  <img src="docs/images/sahife/genel-bakis.webp" alt="Sahife'nin ana sayfası: okunan kitaplar, yıllık hedef, okuma serisi ve son eklenenler" width="100%">
+</picture>
 
 </div>
 
@@ -114,6 +119,21 @@ Yedek alma, parola değiştirme ve ağ ayarları: [sunucu rehberi](sunucu/README
 - **Bildirimler:** ntfy, Telegram, Discord, e-posta ya da tarayıcı üzerinden.
 
 Booklore, Grimmory, Audiobookshelf ya da Calibre-Web Automated kullanıyorsan kütüphaneni ve okuma geçmişini Sahife'ye taşıyabilirsin.
+
+## Ekran görüntüleri
+
+Görseller örnek bir kitaplıkla alındı; tıklayınca büyür. Sahife'nin açık ve koyu görünümü var.
+
+<table>
+  <tr>
+    <td width="50%"><strong>Kütüphane</strong><br>Bütün kitapların kapaklarıyla, süzgeç ve aramayla.<br><a href="docs/images/sahife/kitaplik.webp"><img src="docs/images/sahife/kitaplik.webp" alt="Kapaklarıyla dizilmiş 16 kitaplık kütüphane" width="100%"></a></td>
+    <td width="50%"><strong>Okuyucu</strong><br>Yazı boyutunu, yazı tipini ve sayfa rengini sen seç.<br><a href="docs/images/sahife/okuyucu.webp"><img src="docs/images/sahife/okuyucu.webp" alt="E-kitap okuyucu ve açık ayar paneli" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td width="50%"><strong>İstatistikler</strong><br>Ne zaman, ne kadar okudun; yılın tek sayfada.<br><a href="docs/images/sahife/istatistikler.webp"><img src="docs/images/sahife/istatistikler.webp" alt="Okuma takvimi, bitirilen kitaplar ve okuma ritmi" width="100%"></a></td>
+    <td width="50%"><strong>Zaman çizelgesi</strong><br>Hangi gün hangi kitabı ne kadar okuduğun.<br><a href="docs/images/sahife/zaman-cizelgesi.webp"><img src="docs/images/sahife/zaman-cizelgesi.webp" alt="Güne göre okuma oturumları" width="100%"></a></td>
+  </tr>
+</table>
 
 ## Sahife'ye özel olanlar
 
