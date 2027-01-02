@@ -188,7 +188,7 @@ try {
     };
     await view(`/library/${library.id}`, "kitaplik");
     assert.ok(await page.evaluate(() => [...document.images].some((image) => image.naturalWidth > 0)), "Kapaklar görünmüyor");
-    await view(`/books/${formats.pdf.book.id}`, "kitap");
+    await view(`/book/${formats.pdf.book.id}`, "kitap");
     for (const format of ["epub", "pdf"]) await view(`/read/${formats[format].book.id}/${formats[format].file.id}?format=${format}`, `oku-${format}`);
     sahife.formats = formats;
     sahife.library = library;
