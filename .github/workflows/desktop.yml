@@ -68,6 +68,8 @@ jobs:
 
       - name: Build the packages (Linux)
         if: runner.os == 'Linux'
+        env:
+          XZ_DEFAULTS: -T0
         run: node desktop/build.mjs
 
       # pgvector is compiled for Windows, which needs the Visual Studio command environment.
@@ -80,6 +82,7 @@ jobs:
 
       - name: Install and try the app (Linux)
         if: runner.os == 'Linux'
+        timeout-minutes: 12
         env:
           SAHIFE_SHOTS: ${{ github.workspace }}/desktop/release/ekran
         run: |
@@ -94,13 +97,23 @@ jobs:
           docker run --rm -v "$PWD:/p:ro" fedora:latest sh -c "dnf install -y -q /p/Sahife-linux-x86_64.rpm && test -x /opt/Sahife/sahife && ! ldd /opt/Sahife/sahife | grep 'not found'"
           docker run --rm -v "$PWD:/p:ro" archlinux:latest sh -c "pacman -Syu --noconfirm >/dev/null && pacman -U --noconfirm /p/Sahife-linux-x64.pacman && test -x /opt/Sahife/sahife && ! ldd /opt/Sahife/sahife | grep 'not found'"
 
-      - name: Install and try the app (Windows)
+      - name: Install the app (Windows)
         if: runner.os == 'Windows'
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $setup = Start-Process -PassThru desktop/release/Sahife-Kurulum.exe /S
+          $setup.WaitForExit()
+          Write-Host "Kurulum bitti: $($setup.ExitCode)"
+          exit $setup.ExitCode
+
+      - name: Try the app (Windows)
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
         shell: pwsh
         env:
           SAHIFE_SHOTS: ${{ github.workspace }}/desktop/release/ekran
         run: |
-          Start-Process -Wait desktop/release/Sahife-Kurulum.exe /S
           $app = Get-ChildItem "$env:LOCALAPPDATA/Programs/*/Sahife.exe"
           Write-Host "Kurulu: $app"
           node desktop/tests/smoke.mjs "$app"

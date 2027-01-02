@@ -79,6 +79,7 @@ async function open() {
     env: { ...process.env, LANGUAGE: "tr", LANG: "tr_TR.UTF-8" },
     timeout: 60_000,
   });
+  running = app;
   const page = await app.firstWindow();
   await page.waitForURL(/^http:\/\/127\.0\.0\.1:/, { timeout: 240_000 });
   const { origin } = new URL(page.url());
@@ -125,6 +126,23 @@ async function until(what, check, seconds = 90) {
   throw new Error(`Zamanında olmadı: ${what}`);
 }
 
+async function printLogs() {
+  for (const name of ["app.log", "server.log", "database.log"]) {
+    const text = await readFile(join(profile, "data/logs", name), "utf8").catch(() => "");
+    console.error(`---- ${name}\n${text.split("\n").slice(-60).join("\n")}`);
+  }
+}
+
+// Whatever it waits for, the test ends and says how far it came.
+let running;
+setTimeout(() => {
+  console.error("Deneme 8 dakikada bitmedi.");
+  void printLogs().finally(() => {
+    running?.process().kill("SIGKILL");
+    process.exit(1);
+  });
+}, 8 * 60_000).unref();
+
 const allBooks = async (call) => (await call("POST", "books/query", { pagination: { page: 0, size: 50 } })).items;
 try {
   await makeBooks();
@@ -148,6 +166,7 @@ try {
       const items = await allBooks(call);
       return items.length === expected && items;
     });
+    console.log("Kitaplar bulundu.");
     const formats = {};
     for (const item of found) {
       const book = await call("GET", `books/${item.id}`);
@@ -160,6 +179,7 @@ try {
       const cover = await until(`${format} kapağı`, () => call("GET", `books/${formats[format].book.id}/cover`, null, "bytes").catch(() => null), 60);
       assert.ok(cover.length > 200, `${format} kapağı boş`);
     }
+    console.log("Kapaklar geldi.");
     const pdf = await call("GET", `books/files/${formats.pdf.file.id}/serve`, null, "bytes");
     assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
     const pages = { cbz: 2, ...(windows ? {} : { djvu: 2 }) };
@@ -178,6 +198,8 @@ try {
       assert.ok((await call("GET", `audiobooks/${book.id}/assets/${manifest.assets[0].assetId}/content`, null, "bytes")).length > 1000);
     }
 
+    console.log("Sayfalar ve ses geldi.");
+
     // What a person sees: the library with its covers, then a page of the EPUB.
     assert.equal(await page.evaluate(() => document.documentElement.lang), "tr");
     const view = async (path, name) => {
@@ -192,6 +214,8 @@ try {
     for (const format of ["epub", "pdf"]) await view(`/read/${formats[format].book.id}/${formats[format].file.id}?format=${format}`, `oku-${format}`);
     sahife.formats = formats;
     sahife.library = library;
+
+    console.log("Ekranlar açıldı.");
 
     // The watcher sees a book added while the app is open.
     await mkdir(join(books, "Sonradan"));
@@ -209,10 +233,7 @@ try {
   console.log("Tamam.");
 } catch (error) {
   console.error(error);
-  for (const name of ["app.log", "server.log", "database.log"]) {
-    const text = await readFile(join(profile, "data/logs", name), "utf8").catch(() => "");
-    console.error(`---- ${name}\n${text.split("\n").slice(-60).join("\n")}`);
-  }
+  await printLogs();
   process.exitCode = 1;
 } finally {
   await rm(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 }).catch(() => {});
