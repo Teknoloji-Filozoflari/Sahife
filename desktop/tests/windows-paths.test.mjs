@@ -1,4 +1,5 @@
-// Yol çevirisini her sistemde dener: "C:\" yerine geçici bir klasör konur.
+// Yol çevirisini Windows olmadan dener: "C:\" yerine geçici bir klasör konur. Gerçek Windows'ta
+// son denemenin yerini paketlenmiş uygulamanın denemesi (smoke.mjs) tutar.
 // Çalıştır: node --test desktop/tests/windows-paths.test.mjs
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -31,7 +32,7 @@ test("yol olmayan yazılara dokunulmaz", () => {
   }
 });
 
-test("fs, path ve alt programlar çevrilmiş yolla çalışır", () => {
+test("fs, path ve alt programlar çevrilmiş yolla çalışır", { skip: process.platform === "win32" }, () => {
   const base = mkdtempSync(join(tmpdir(), "sahife-paths-"));
   mkdirSync(join(base, "C", "Kitaplar", "Alt"), { recursive: true });
   mkdirSync(join(base, "C", "Windows"));
