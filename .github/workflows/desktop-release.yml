@@ -1,0 +1,78 @@
+name: Masaüstü sürümü
+
+# "Run workflow" (yalnız main) desktop/package.json içindeki sürümü çıkarır: paketleri yapar,
+# dener, hepsi tamamsa etiketi ve sürümü oluşturur. Yeni sürüm için önce oradaki sürüm
+# numarasını yükselt ve desktop/surumler/ altına notlarını yaz.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: masaustu-surumu
+
+jobs:
+  version:
+    name: Sürümü denetle
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Choose the version
+        id: version
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Sürüm yalnız main dalından çıkar."
+            exit 1
+          fi
+          version=$(node -p "require('./desktop/package.json').version")
+          if [ ! -s "desktop/surumler/$version.md" ]; then
+            echo "::error::desktop/surumler/$version.md yok. Önce sürüm notlarını yaz."
+            exit 1
+          fi
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "::error::v$version zaten var. Önce desktop/package.json içindeki sürümü yükselt."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  packages:
+    name: Paketler
+    needs: version
+    uses: ./.github/workflows/desktop.yml
+
+  publish:
+    name: Yayınla
+    needs: [version, packages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: sahife-*
+          path: paketler
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cd paketler
+          for name in Sahife-Kurulum.exe Sahife-linux-x86_64.AppImage Sahife-linux-amd64.deb Sahife-linux-x86_64.rpm Sahife-linux-x64.pacman; do
+            test -s "$name"
+          done
+          sha256sum Sahife-* > SHA256SUMS
+          gh release create "v$VERSION" * --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Sahife $VERSION" --notes-file "../desktop/surumler/$VERSION.md"
