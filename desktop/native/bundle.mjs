@@ -161,6 +161,34 @@ async function writeUuidExtension(out) {
   );
 }
 
+// PostgreSQL and the PDF tools read folder names through Windows's old code page, which has no "ş"
+// or "ı" on most computers: a library under such a name would not open. This setting in the program
+// itself (Windows 10 1903 and later) makes those names UTF-8.
+const UTF8_MANIFEST = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </windowsSettings>
+  </application>
+</assembly>
+`;
+
+async function useUtf8Names(folder, work) {
+  const manifest = join(work, "utf8.manifest");
+  await writeFile(manifest, UTF8_MANIFEST);
+  for (const name of await readdir(folder)) {
+    if (!name.endsWith(".exe")) continue;
+    const resource = `${join(folder, name)};#1`;
+    const change = (kind) => spawnSync("mt.exe", ["-nologo", "-manifest", manifest, `-${kind}:${resource}`], { encoding: "utf8" });
+    // The first adds to the program's own settings, the second is for a program that has none.
+    const added = change("updateresource");
+    if (added.status === 0) continue;
+    const written = change("outputresource");
+    if (written.status !== 0) throw new Error(`${name}: mt.exe (Visual Studio komut ortamı) çalışmadı: ${added.stdout}${written.stdout}${written.error ?? ""}`);
+  }
+}
+
 /** @returns {Promise<object[]>} paketin içine giren yerel parçaların listesi (bildirimler için) */
 export async function bundleNative(platform, out, licenses) {
   const locked = JSON.parse(await readFile(join(here, `${platform}.lock.json`), "utf8"));
@@ -190,6 +218,7 @@ export async function bundleNative(platform, out, licenses) {
     });
     const parts = locked.map(({ name, version, license, url }) => ({ name, version, license, url }));
     if (windows) {
+      await useUtf8Names(join(out, "bin"), work);
       await buildPgvector(work, locked, out, licenses);
       await writeUuidExtension(out);
       parts.push({ name: "pgvector", version: PGVECTOR.version, license: "PostgreSQL", url: PGVECTOR.url });
