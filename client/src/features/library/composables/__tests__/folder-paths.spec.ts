@@ -7,6 +7,13 @@ describe('folder path selection', () => {
     expect(normalizeFolderPath('/')).toBe('/')
   })
 
+  it('writes Windows paths the way the desktop server does', () => {
+    expect(normalizeFolderPath('c:\\Users\\Ayşe\\Kitaplar\\')).toBe('/C/Users/Ayşe/Kitaplar')
+    expect(normalizeFolderPath('"D:\\Kitaplar"')).toBe('/D/Kitaplar')
+    expect(normalizeFolderPath('D:\\')).toBe('/D')
+    expect(normalizeFolderPath('\\\\nas\\kitaplar')).toBe('/UNC/nas/kitaplar')
+  })
+
   it('keeps only top-level paths when selections overlap', () => {
     expect(consolidateFolderPaths(['/books/fiction', '/audio', '/books', '/books/fantasy'])).toEqual(['/audio', '/books'])
   })

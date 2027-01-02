@@ -4,8 +4,8 @@
 
 # Sahife
 
-**Kitapların için kendi sunucunda duran kişisel kütüphane.**<br>
-E-kitap, PDF, çizgi roman ve sesli kitapların tek yerde; tarayıcıdan oku, dinle, kaldığın yerden sürdür.
+**Kitapların için kendi bilgisayarında ya da sunucunda duran kişisel kütüphane.**<br>
+E-kitap, PDF, çizgi roman ve sesli kitapların tek yerde; oku, dinle, kaldığın yerden sürdür.
 
 [![Lisans: AGPL 3.0](https://img.shields.io/badge/Lisans-AGPL--3.0-blue)](LICENSE)
 [![BookOrbit üzerine kurulu](https://img.shields.io/badge/BookOrbit-%C3%BCzerine%20kurulu-555555)](https://github.com/bookorbit/bookorbit)
@@ -17,11 +17,39 @@ E-kitap, PDF, çizgi roman ve sesli kitapların tek yerde; tarayıcıdan oku, di
 > [!NOTE]
 > Sahife, [BookOrbit](https://github.com/bookorbit/bookorbit)'in değiştirilmiş bir sürümüdür; resmî bir BookOrbit sürümü değildir.
 >
-> **This is a modified version of BookOrbit and is not an official BookOrbit release.** Son değişiklik (last modified): 2026-12-30.
+> **This is a modified version of BookOrbit and is not an official BookOrbit release.** Son değişiklik (last modified): 2027-01-02.
 
-Sahife'yi evdeki bir bilgisayara ya da kiraladığın bir sunucuya kurarsın. Kitap dosyaların orada kalır; bilgisayarından, telefonundan ve tabletinden aynı kütüphaneyi açarsın. Hesap açma formu yoktur, her cihazda bir kez parolanı girersin.
+Sahife'yi iki türlü kurabilirsin. İkisinde de hesap açmazsın ve kitap dosyaların senin makinende kalır.
+
+- **[Bilgisayarına](#bilgisayarına-kur):** çift tıklayınca açılan bir uygulama. Yalnız o bilgisayardan kullanılır, parola sorulmaz.
+- **[Sunucuya](#sunucuya-kur):** evdeki bir bilgisayar ya da kiraladığın bir sunucu. Telefonundan ve tabletinden de aynı kütüphaneyi açarsın; her cihazda bir kez parolanı girersin.
 
 ## Kurulum
+
+### Bilgisayarına kur
+
+Sistemine uyan dosyayı indir. Docker ya da başka bir program gerekmez; her paket 64 bit Intel ve AMD işlemciler içindir.
+
+| Sistem                  | Dosya                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows 10 ve 11        | [Sahife-Kurulum.exe](https://github.com/Teknoloji-Filozoflari/sahife/releases/latest/download/Sahife-Kurulum.exe)                     |
+| Debian, Ubuntu, Pardus  | [Sahife-linux-amd64.deb](https://github.com/Teknoloji-Filozoflari/sahife/releases/latest/download/Sahife-linux-amd64.deb)             |
+| Fedora                  | [Sahife-linux-x86_64.rpm](https://github.com/Teknoloji-Filozoflari/sahife/releases/latest/download/Sahife-linux-x86_64.rpm)           |
+| Arch                    | [Sahife-linux-x64.pacman](https://github.com/Teknoloji-Filozoflari/sahife/releases/latest/download/Sahife-linux-x64.pacman)           |
+| Diğer Linux dağıtımları | [Sahife-linux-x86_64.AppImage](https://github.com/Teknoloji-Filozoflari/sahife/releases/latest/download/Sahife-linux-x86_64.AppImage) |
+
+Paketler imzalı değil, bu yüzden Windows ilk açılışta "Windows kişisel bilgisayarınızı korudu" diyebilir. Dosyayı bu sayfadan indirdiysen **Ek bilgi → Yine de çalıştır** ile devam et.
+
+Sahife açılınca yeni bir kütüphane oluştur ve kitaplarının durduğu klasörü seç. Dosyaların yerinden oynamaz. Kütüphanenin kendisi (kapaklar, okuma ilerlemen, notların) şu klasördedir; yedek almak için Sahife'yi kapatıp bu klasörü kopyala:
+
+- **Windows:** `%LOCALAPPDATA%\Sahife\data`
+- **Linux:** `~/.local/share/sahife/data`
+
+Güncellemek için yeni sürümün dosyasını indirip kur; kütüphanen kalır. Uygulama yeni sürüm çıkınca söyler, kendiliğinden kurmaz.
+
+Kobo cihazı eşitleme ve telefondan okuma ağa açık bir Sahife ister, bunlar için sunucuya kur. DjVu belgeler Windows uygulamasında açılmaz.
+
+### Sunucuya kur
 
 Sunucuda **Docker** ve **git** kurulu olmalı.
 
@@ -41,13 +69,13 @@ Betik Sahife'yi hangi adresten açacağını sorar, parolanı üretir ve sonunda
 
 Hazır bir Docker imajı yok; Sahife sunucuda koddan derlenir. Bu yüzden ilk kurulum uzun sürer ve yaklaşık 4 GB bellek ister.
 
-### İlk açılış
+#### Sunucuda ilk açılış
 
 1. Kitaplarını sunucuda, depodaki `books` klasörüne koy. Başka bir klasör kullanacaksan kurulumda [`SAHIFE_KITAPLAR`](sunucu/README.md#kurulum) ile göster.
 2. Sahife'yi aç, parolanı gir ve yeni bir kütüphane oluştur. Klasör olarak `/books` seç.
 3. Tarama bitince kitapların kapakları ve bilgileriyle listelenir.
 
-### Güncelleme
+#### Sunucuyu güncelleme
 
 ```sh
 git pull && docker compose up -d --build --wait
@@ -92,9 +120,10 @@ Booklore, Grimmory, Audiobookshelf ya da Calibre-Web Automated kullanıyorsan k�
 Yukarıdaki özelliklerin neredeyse tamamı BookOrbit'ten gelir. Sahife'nin eklediği ve değiştirdiği şeyler:
 
 - **Hesap yerine tek parola.** Kullanıcı adı, e-posta ve kayıt formu yok. Parola yoksa Sahife ağa açılmaz. Hesap sistemi silinmedi; istersen [geri açarsın](sunucu/README.md#geri-alma).
+- **Bilgisayar uygulaması.** Windows ve Linux'ta çift tıklayınca açılır; veritabanı ve gereken programlar paketin içindedir.
 - **Türkçe kurulum betiği.** Adresi sorar, parolayı ve anahtarları üretir, alan adın varsa HTTPS'i de kurar.
 - **Beş dilde kendi çevirisi.** Türkçe baştan sona çevrildi; Azerbaycan Türkçesi, Kazakça, Türkmence ve Özbekçe eklendi. Arayüz toplam 29 dilde açılır.
-- **BookOrbit'ten günlük güncelleme.** Yeni özellikler ve düzeltmeler her gün bu depoya kendiliğinden alınır. Sunucundaki kopya, sen [güncelleme komutunu](#güncelleme) çalıştırınca yenilenir.
+- **BookOrbit'ten günlük güncelleme.** Yeni özellikler ve düzeltmeler her gün bu depoya kendiliğinden alınır. Sunucundaki kopya, sen [güncelleme komutunu](#sunucuyu-güncelleme) çalıştırınca yenilenir.
 
 Çeviriler yapay zekâ yardımıyla düzeltildi. Özellikle Kazakça ve Türkmenceyi anadili olan biri henüz gözden geçirmedi. Yanlış bir satır görürsen [yaz](https://github.com/Teknoloji-Filozoflari/Sahife/issues) ya da [çeviri dosyasında](client/src/locales/sahife/README.md) düzelt.
 
@@ -103,13 +132,13 @@ Yukarıdaki özelliklerin neredeyse tamamı BookOrbit'ten gelir. Sahife'nin ekle
 <details>
 <summary><b>Telefonda nasıl kullanırım?</b></summary>
 
-Telefonunun tarayıcısından Sahife'nin adresini açman yeter. Sahife'nin kendi telefon uygulaması yok. BookOrbit'in uygulaması Sahife ile gerçek bir telefonda henüz denenmedi; denemek istersen [sunucu rehberine](sunucu/README.md#telefon-uygulaması-kobo-ve-koreader) bak.
+Sahife'yi [sunucuya kur](#sunucuya-kur), sonra telefonunun tarayıcısından adresini aç. Sahife'nin kendi telefon uygulaması yok. BookOrbit'in uygulaması Sahife ile gerçek bir telefonda henüz denenmedi; denemek istersen [sunucu rehberine](sunucu/README.md#telefon-uygulaması-kobo-ve-koreader) bak.
 </details>
 
 <details>
 <summary><b>Kitaplarım bir yere gönderiliyor mu?</b></summary>
 
-Kitap dosyaların kendi sunucunda durur. Kitap bilgisi ve kapak aranırken kitabın adı, yazarı ya da ISBN'i seçili kaynaklara gönderilir. Kindle'a gönderme, Hardcover ve bildirimler gibi bağlantılar yalnız sen kurarsan çalışır.
+Kitap dosyaların kendi bilgisayarında ya da sunucunda durur. Kitap bilgisi ve kapak aranırken kitabın adı, yazarı ya da ISBN'i seçili kaynaklara gönderilir. Kindle'a gönderme, Hardcover ve bildirimler gibi bağlantılar yalnız sen kurarsan çalışır.
 </details>
 
 <details>
@@ -134,7 +163,7 @@ Tek başına kullanacaksan, hesap açmadan ve Türkçe bir kurulumla başlamak i
 
 Hata ve öneriler için [issue aç](https://github.com/Teknoloji-Filozoflari/Sahife/issues). Sorun BookOrbit'te de varsa düzeltme oradan gelir.
 
-Sunucu NestJS, arayüz Vue 3, veritabanı PostgreSQL'dir. Kodu bilgisayarında çalıştırmak için BookOrbit'in İngilizce [geliştirme rehberine](docs/DEVELOPMENT.md) bak. `docs` klasöründeki diğer belgeler de BookOrbit'indir.
+Sunucu NestJS, arayüz Vue 3, veritabanı PostgreSQL'dir. Bilgisayar uygulaması `desktop` klasöründedir; paketin nasıl yapıldığını [build.mjs](desktop/build.mjs) anlatır. Kodu bilgisayarında çalıştırmak için BookOrbit'in İngilizce [geliştirme rehberine](docs/DEVELOPMENT.md) bak. `docs` klasöründeki diğer belgeler de BookOrbit'indir.
 
 ## Lisans ve BookOrbit
 

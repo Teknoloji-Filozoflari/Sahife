@@ -9,7 +9,7 @@ export type SidebarVersionUi = {
   updateHref: string
 }
 
-const GITHUB_RELEASES_BASE = 'https://github.com/bookorbit/bookorbit/releases'
+const GITHUB_RELEASES_BASE = 'https://github.com/Teknoloji-Filozoflari/sahife/releases'
 const GITHUB_COMMIT_BASE = `${SOURCE_REPOSITORY_URL}/commit`
 
 function isVersionTag(value: string): boolean {

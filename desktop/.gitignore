@@ -1,0 +1,5 @@
+.cache/
+.stage/
+node_modules/
+release/
+!package-lock.json

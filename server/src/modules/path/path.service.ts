@@ -300,6 +300,9 @@ export class PathService {
     const root = resolve(this.pathPolicy.getBrowseRoot());
     const appDataPath = await this.pathPolicy.getCanonicalAppDataPath();
     const mounts = await this.findMounts(root);
+    // The desktop app starts the picker at the user's own folder, which `/` hides among the system's.
+    const home = process.env.PICKER_HOME_PATH ? resolve(process.env.PICKER_HOME_PATH) : null;
+    const places = home && isInsideOrAt(home, root) ? [home, ...mounts.filter((mount) => mount !== home)] : mounts;
     const rows = await this.pathRepository.findLibraryFolders();
     const libraries = new Map<number, FolderPickerLibrary>();
     for (const row of rows) {
@@ -310,7 +313,7 @@ export class PathService {
 
     return {
       root,
-      mounts: mounts.length > 0 || root === sep ? mounts : [root],
+      mounts: places.length > 0 || root === sep ? places : [root],
       appDataPath: appDataPath && isInsideOrAt(appDataPath, root) ? appDataPath : null,
       libraries: [...libraries.values()],
     };
