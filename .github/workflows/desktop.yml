@@ -5,8 +5,6 @@ name: Masaüstü paketleri
 on:
   workflow_call:
   workflow_dispatch:
-  push:
-    branches: [feat/masaustu-uygulama]
   pull_request:
     paths:
       - "desktop/**"
