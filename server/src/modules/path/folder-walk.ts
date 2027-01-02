@@ -33,7 +33,11 @@ export const SYSTEM_FOLDERS = new Set([
   'private',
 ]);
 
+/** Where Linux desktops attach USB drives, inside the otherwise blocked `/run`. */
+const REMOVABLE_DRIVES = '/run/media';
+
 export function isBlockedPath(path: string): boolean {
+  if (path === REMOVABLE_DRIVES || path.startsWith(REMOVABLE_DRIVES + sep)) return false;
   return BLOCKED_PATHS.some((blocked) => path === blocked || path.startsWith(blocked + sep));
 }
 

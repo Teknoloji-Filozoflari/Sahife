@@ -256,4 +256,11 @@ describe('folder-walk helpers', () => {
     expect(results).toEqual([60, 20, 40, 10]);
     expect(peak).toBe(2);
   });
+
+  it('blocks system folders but not the USB drives Linux attaches under /run/media', () => {
+    expect(isBlockedPath('/run/user/1000')).toBe(true);
+    expect(isBlockedPath('/run/mediation')).toBe(true);
+    expect(isBlockedPath('/run/media')).toBe(false);
+    expect(isBlockedPath('/run/media/ayse/USB/Kitaplar')).toBe(false);
+  });
 });

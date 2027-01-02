@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Clock, CornerDownLeft, Folder, HardDrive, Library as LibraryIcon, Search, X } from '@lucide/vue'
 import AppIcon from '@/components/AppIcon.vue'
-import { normalizeFolderPath } from '../../composables/folder-paths'
+import { fromWindowsPath, normalizeFolderPath } from '../../composables/folder-paths'
 import { isAtOrInside, leafName, parentPath } from '../../composables/folder-picker/folder-picker-rules'
 import { useFolderPickerContext } from '../../composables/folder-picker/folder-picker-context'
 import { readRecentFolders } from '../../composables/folder-picker/recent-folders'
@@ -152,6 +152,7 @@ function onInput() {
   open.value = true
   active.value = 0
   pathError.value = null
+  query.value = fromWindowsPath(query.value)
   if (mode.value === 'path') void picker.data.ensureListing(completionBase.value)
   if (searchTimer) clearTimeout(searchTimer)
   searchTimer = setTimeout(runSearch, mode.value === 'find' ? SEARCH_DELAY_MS : 0)

@@ -210,6 +210,17 @@ describe('PathService folder picker routes', () => {
       });
     });
 
+    it('puts the desktop app user’s own folder before the mounts', async () => {
+      vi.stubEnv('PICKER_HOME_PATH', join(root, 'home', 'ayse'));
+      try {
+        await expect(service.getPlaces()).resolves.toMatchObject({ mounts: [join(root, 'home', 'ayse')] });
+        vi.stubEnv('PICKER_HOME_PATH', '/elsewhere/home');
+        await expect(service.getPlaces()).resolves.toMatchObject({ mounts: [root] });
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
+
     it('leaves out a data folder that sits outside the browse root', async () => {
       pathPolicy.getCanonicalAppDataPath.mockResolvedValue('/elsewhere/data');
 
