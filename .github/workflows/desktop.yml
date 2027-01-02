@@ -1,0 +1,117 @@
+name: Masaüstü paketleri
+
+# Windows ve Linux paketlerini yapar ve paketlenmiş uygulamayı açıp dener (desktop/tests/smoke.mjs).
+# Kendi başına bir şey yayınlamaz; sürümü desktop-release.yml çıkarır.
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [feat/masaustu-uygulama]
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+
+concurrency:
+  group: masaustu-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: Linux
+          - os: windows-latest
+            name: Windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      SAHIFE_DOWNLOAD_CACHE: ${{ github.workspace }}/desktop/.cache
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Cache the bundled programs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: desktop/.cache
+          key: masaustu-${{ runner.os }}-${{ hashFiles('desktop/native/*.json', 'desktop/native/sources.mjs') }}
+
+      - name: Install the packager
+        run: npm ci --prefix desktop
+
+      - name: Install rpm and pacman packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools zstd
+
+      - name: Build the server and the web app
+        shell: bash
+        run: |
+          pnpm --filter @bookorbit/types build
+          pnpm --filter client build-only &
+          client=$!
+          pnpm --filter server build
+          wait "$client"
+
+      - name: Path tests
+        run: npm --prefix desktop test
+
+      - name: Build the packages (Linux)
+        if: runner.os == 'Linux'
+        run: node desktop/build.mjs
+
+      # pgvector is compiled for Windows, which needs the Visual Studio command environment.
+      - name: Build the packages (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          node desktop/build.mjs
+
+      - name: Try the packaged app (Linux)
+        if: runner.os == 'Linux'
+        env:
+          SAHIFE_SHOTS: ${{ github.workspace }}/desktop/release/ekran
+        run: |
+          # The unpacked folder has no setuid sandbox helper, and newer Ubuntu blocks the other way.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          xvfb-run -a node desktop/tests/smoke.mjs
+
+      - name: Try the packaged app (Windows)
+        if: runner.os == 'Windows'
+        env:
+          SAHIFE_SHOTS: ${{ github.workspace }}/desktop/release/ekran
+        run: node desktop/tests/smoke.mjs
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ekran-${{ matrix.name }}
+          path: desktop/release/ekran
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Keep the packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sahife-${{ matrix.name }}
+          path: |
+            desktop/release/Sahife-*.AppImage
+            desktop/release/Sahife-*.deb
+            desktop/release/Sahife-*.rpm
+            desktop/release/Sahife-*.pacman
+            desktop/release/Sahife-Kurulum.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
