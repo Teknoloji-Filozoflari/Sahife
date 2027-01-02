@@ -88,6 +88,7 @@ jobs:
         run: |
           sudo apt-get install -y ./desktop/release/Sahife-linux-amd64.deb
           xvfb-run -a node desktop/tests/smoke.mjs /opt/Sahife/sahife
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node desktop/tests/smoke.mjs "$PWD/desktop/release/Sahife-linux-x86_64.AppImage"
 
       # Only the installation: it shows whether these systems have what the packages ask for.
       - name: Install the other packages in their own systems
