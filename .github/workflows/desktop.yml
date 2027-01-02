@@ -78,20 +78,33 @@ jobs:
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
           node desktop/build.mjs
 
-      - name: Try the packaged app (Linux)
+      - name: Install and try the app (Linux)
         if: runner.os == 'Linux'
         env:
           SAHIFE_SHOTS: ${{ github.workspace }}/desktop/release/ekran
         run: |
-          # The unpacked folder has no setuid sandbox helper, and newer Ubuntu blocks the other way.
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          xvfb-run -a node desktop/tests/smoke.mjs
+          sudo apt-get install -y ./desktop/release/Sahife-linux-amd64.deb
+          xvfb-run -a node desktop/tests/smoke.mjs /opt/Sahife/sahife
 
-      - name: Try the packaged app (Windows)
+      # Only the installation: it shows whether these systems have what the packages ask for.
+      - name: Install the other packages in their own systems
+        if: runner.os == 'Linux'
+        run: |
+          cd desktop/release
+          docker run --rm -v "$PWD:/p:ro" fedora:latest sh -c "dnf install -y -q /p/Sahife-linux-x86_64.rpm && test -x /opt/Sahife/sahife && ! ldd /opt/Sahife/sahife | grep 'not found'"
+          docker run --rm -v "$PWD:/p:ro" archlinux:latest sh -c "pacman -Syu --noconfirm >/dev/null && pacman -U --noconfirm /p/Sahife-linux-x64.pacman && test -x /opt/Sahife/sahife && ! ldd /opt/Sahife/sahife | grep 'not found'"
+
+      - name: Install and try the app (Windows)
         if: runner.os == 'Windows'
+        shell: pwsh
         env:
           SAHIFE_SHOTS: ${{ github.workspace }}/desktop/release/ekran
-        run: node desktop/tests/smoke.mjs
+        run: |
+          Start-Process -Wait desktop/release/Sahife-Kurulum.exe /S
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs/*/Sahife.exe"
+          Write-Host "Kurulu: $app"
+          node desktop/tests/smoke.mjs "$app"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Keep the screenshots
         if: always()
@@ -101,6 +114,10 @@ jobs:
           path: desktop/release/ekran
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Sizes
+        shell: bash
+        run: ls -lh desktop/release/Sahife-*
 
       - name: Keep the packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
